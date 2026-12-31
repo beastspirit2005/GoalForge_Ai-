@@ -18,13 +18,29 @@ from app.models.milestone import Milestone
 from app.models.user import User
 
 
-def _days_between(date_str: str | None) -> int | None:
+def _days_between(date_val: str | datetime | None) -> int | None:
     """Parse date and return days from now. Positive = future, negative = past."""
+    if date_val is None:
+        return None
+    if isinstance(date_val, datetime):
+        now = datetime.now(timezone.utc) if date_val.tzinfo else datetime.now()
+        return (date_val - now).days
+    
+    date_str = str(date_val).strip()
     if not date_str:
         return None
+        
+    try:
+        iso_str = date_str.replace("Z", "+00:00")
+        dt = datetime.fromisoformat(iso_str)
+        now = datetime.now(timezone.utc) if dt.tzinfo else datetime.now()
+        return (dt - now).days
+    except ValueError:
+        pass
+
     for fmt in ("%Y-%m-%d", "%d %b %Y", "%d/%m/%Y"):
         try:
-            dl = datetime.strptime(date_str.strip()[:10] if fmt == "%Y-%m-%d" else date_str.strip(), fmt)
+            dl = datetime.strptime(date_str[:10] if fmt == "%Y-%m-%d" else date_str, fmt)
             return (dl - datetime.now()).days
         except ValueError:
             continue
@@ -33,7 +49,9 @@ def _days_between(date_str: str | None) -> int | None:
 
 def normalize_progress_rate(actual: float, expected: float, is_overdue: bool) -> float:
     """Returns float in [0, 1]. Penalizes overdue tasks."""
-    if expected == 0:
+    if actual >= 100.0:
+        return 1.0
+    if expected <= 0:
         return 0.0
     ratio = actual / expected
     if is_overdue:
@@ -279,7 +297,8 @@ async def predict_goal_completion(db: AsyncSession, goal_id: int) -> dict[str, A
     # Days since last update
     days_since = 0
     if goal.updated_at:
-        days_since = max(0, (datetime.now(timezone.utc) - goal.updated_at).days)
+        now = datetime.now(timezone.utc) if goal.updated_at.tzinfo else datetime.now()
+        days_since = max(0, (now - goal.updated_at).days)
 
     prediction = predict_completion_probability(
         progress=goal.progress,
@@ -307,7 +326,7 @@ async def predict_user_burnout(db: AsyncSession, user_id: int) -> dict[str, Any]
 
     avg_progress = sum(g.progress for g in goals) / max(goal_count, 1)
     total_weightage = sum(g.weightage for g in goals)
-    high_risk_goals = sum(1 for g in goals if g.risk.lower() == "high")
+    high_risk_goals = sum(1 for g in goals if (g.risk or "").lower() == "high")
 
     # Check-in frequency (total check-ins / weeks active)
     ci_result = await db.execute(

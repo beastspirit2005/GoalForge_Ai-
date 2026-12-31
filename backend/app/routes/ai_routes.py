@@ -126,6 +126,15 @@ async def dynamic_guidance(
     if not goal:
         raise HTTPException(status_code=404, detail="Goal not found")
 
+    if current_user.role not in ("admin", "super_admin") and goal.user_id != current_user.id:
+        if current_user.role == "manager":
+            owner_res = await db.execute(select(User).where(User.id == goal.user_id))
+            owner = owner_res.scalar_one_or_none()
+            if not owner or owner.manager_id != current_user.id:
+                raise HTTPException(status_code=403, detail="Not authorized to view guidance for this goal")
+        else:
+            raise HTTPException(status_code=403, detail="Not authorized to view guidance for this goal")
+
     # Calculate milestone rate
     ms_result = await db.execute(select(Milestone).where(Milestone.goal_id == goal.id))
     milestones = list(ms_result.scalars().all())
@@ -169,7 +178,7 @@ async def performance_narrative(
         raise HTTPException(status_code=404, detail="User not found")
 
     if user.id != current_user.id:
-        if current_user.role == "admin":
+        if current_user.role in ("admin", "super_admin"):
             pass
         elif current_user.role == "manager" and user.manager_id == current_user.id:
             pass

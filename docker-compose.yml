@@ -13,6 +13,11 @@ services:
       - pgdata:/var/lib/postgresql/data
       - ./database/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql
       - ./database/seed.sql:/docker-entrypoint-initdb.d/02-seed.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d goalforge"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
 
   # Redis rate limiting database
   redis:
@@ -20,10 +25,15 @@ services:
     restart: unless-stopped
     ports:
       - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
 
   # FastAPI Python Backend Container
   backend:
-    image: goalforge-backend:latest
+    image: ${DOCKER_REGISTRY_PREFIX:-1065925}/goalforge-backend:latest
     build:
       context: ./backend
       dockerfile: Dockerfile
@@ -38,22 +48,30 @@ services:
       REDIS_URL: redis://redis:6379
       DEBUG: "True"
       CORS_ORIGINS: "http://localhost:3000,http://127.0.0.1:3000"
-      SMTP_HOST: ${SMTP_HOST}
-      SMTP_PORT: ${SMTP_PORT}
-      SMTP_USER: ${SMTP_USER}
-      SMTP_PASSWORD: ${SMTP_PASSWORD}
-      SMTP_FROM_EMAIL: ${SMTP_FROM_EMAIL}
-      SMTP_FROM_NAME: ${SMTP_FROM_NAME}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      SMTP_FROM_EMAIL: ${SMTP_FROM_EMAIL:-}
+      SMTP_FROM_NAME: ${SMTP_FROM_NAME:-GoalForge AI}
     extra_hosts:
       - "host.docker.internal:host-gateway"
+    healthcheck:
+      test: ["CMD-SHELL", "python -c \"import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')\""]
+      interval: 15s
+      timeout: 5s
+      retries: 5
     depends_on:
-      - db
-      - ollama
-      - redis
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      ollama:
+        condition: service_started
 
   # Next.js Frontend Container
   frontend:
-    image: goalforge-frontend:latest
+    image: ${DOCKER_REGISTRY_PREFIX:-1065925}/goalforge-frontend:latest
     build:
       context: ./frontend
       dockerfile: Dockerfile
@@ -66,7 +84,8 @@ services:
       # SSR fetches; rewrites are set at image build via API_PROXY_TARGET ARG.
       API_PROXY_TARGET: http://backend:8000
     depends_on:
-      - backend
+      backend:
+        condition: service_healthy
 
   # Local Ollama AI Container
   ollama:

@@ -1,6 +1,6 @@
 """AI service – orchestrates Gemini calls and stores results."""
 
-from sqlalchemy import select, func
+from sqlalchemy import select, func, or_
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
@@ -379,10 +379,16 @@ async def get_copilot_context(db: AsyncSession, user: User) -> str:
         )
         targets = targets_res.scalars().all()
 
-        # Tasks assigned to manager's team
+        # Tasks assigned to manager's team (single or multi-assignee)
         if emp_ids:
+            from app.models.target import TaskAssignee
             tasks_res = await db.execute(
-                select(Task).where(Task.assigned_to.in_(emp_ids))
+                select(Task).where(
+                    or_(
+                        Task.assigned_to.in_(emp_ids),
+                        Task.id.in_(select(TaskAssignee.task_id).where(TaskAssignee.user_id.in_(emp_ids)))
+                    )
+                )
             )
             tasks_under_manager = tasks_res.scalars().all()
 
@@ -437,6 +443,14 @@ async def get_copilot_context(db: AsyncSession, user: User) -> str:
         else:
             context.append("No active team goals.")
 
+        # Team assigned tasks
+        context += ["", "--- TEAM ASSIGNED TASKS ---"]
+        if tasks_under_manager:
+            for task in tasks_under_manager[:15]:
+                context.append(f"- Task: '{task.title}' | Status: {task.status} | Progress: {task.progress:.0f}%")
+        else:
+            context.append("No active tasks assigned to team members.")
+
         # Pending approvals
         context += ["", "--- PENDING APPROVALS ---"]
         if pending_approvals:
@@ -465,10 +479,14 @@ async def get_copilot_context(db: AsyncSession, user: User) -> str:
         )
         goals = result.scalars().all()
 
-        # Assigned tasks (legacy single-assignee)
+        # Assigned tasks (single or multi-assignee)
+        from app.models.target import TaskAssignee
         tasks_res = await db.execute(
             select(Task).where(
-                Task.assigned_to == user.id,
+                or_(
+                    Task.assigned_to == user.id,
+                    Task.id.in_(select(TaskAssignee.task_id).where(TaskAssignee.user_id == user.id))
+                ),
                 Task.status.in_(["pending", "assigned", "active"])
             )
         )

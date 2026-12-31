@@ -11,23 +11,34 @@ import {
   requestOtp,
   verifyOtp,
   logoutUser,
+  getImpersonationStatus,
+  restoreSession,
+  type ImpersonationStatus,
 } from "@/services/auth.service"
 
 export function useAuth() {
   const [user, setUser] = useState<(User & { avatar?: string }) | null>(null)
+  const [impersonationStatus, setImpersonationStatus] = useState<ImpersonationStatus | null>(null)
   const [ready, setReady] = useState(false)
   const router = useRouter()
 
   useEffect(() => {
     // Attempt to load current user via API.
     getCurrentUser()
-      .then((u) => {
+      .then(async (u) => {
         setUser(u)
+        try {
+          const imp = await getImpersonationStatus()
+          setImpersonationStatus(imp)
+        } catch {
+          setImpersonationStatus(null)
+        }
         setReady(true)
       })
       .catch(() => {
         clearToken()
         setUser(null)
+        setImpersonationStatus(null)
         setReady(true)
       })
   }, [])
@@ -56,7 +67,16 @@ export function useAuth() {
     logoutUser().catch((err: any) => console.error("Logout request failed:", err))
     clearToken()
     setUser(null)
+    setImpersonationStatus(null)
     router.replace("/login")
+  }, [router])
+
+  const restoreAdminSession = useCallback(async () => {
+    const res = await restoreSession()
+    setUser(res.user)
+    setImpersonationStatus(null)
+    router.replace("/admin/dashboard")
+    return res
   }, [router])
 
   return {
@@ -64,8 +84,10 @@ export function useAuth() {
     requestOtpCode,
     loginWithOtp,
     logout,
+    restoreAdminSession,
     ready,
     user,
+    impersonationStatus,
     isApiMode: true,
   }
 }

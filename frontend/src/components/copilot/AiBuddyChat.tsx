@@ -14,9 +14,11 @@ import {
   BarChart3,
   Search,
   ShieldCheck,
+  ShieldAlert,
   Zap,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
+import { useAuth } from "@/hooks/useAuth"
 import { useChatState } from "./useChatState"
 import { MessageList } from "./MessageList"
 import { ChatInput } from "./ChatInput"
@@ -73,6 +75,8 @@ export function AiBuddyChat() {
     executeAdminAction,
     accountRole,
   } = useChatState()
+
+  const { impersonationStatus, restoreAdminSession } = useAuth()
 
   const sortedSessions = useMemo(() => {
     return [...(chatStore?.sessions ?? [])].sort((a, b) => b.updatedAt - a.updatedAt)
@@ -252,6 +256,23 @@ export function AiBuddyChat() {
                   selectCustomKeyMode={selectCustomKeyMode}
                   handleSaveCustomKey={handleSaveCustomKey}
                 />
+              )}
+
+              {/* Impersonation active banner */}
+              {impersonationStatus?.impersonating && (
+                <div className="flex items-center justify-between border-b border-amber-500/30 bg-amber-500/15 px-4 py-1.5 text-[10px] text-amber-200">
+                  <span className="flex items-center gap-1.5">
+                    <ShieldAlert className="h-3.5 w-3.5 text-amber-400 shrink-0" />
+                    <span>Impersonated by Super Admin #{impersonationStatus.actor_id}</span>
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => restoreAdminSession()}
+                    className="font-bold text-amber-300 underline underline-offset-2 hover:text-white"
+                  >
+                    Restore Admin
+                  </button>
+                </div>
               )}
 
               {/* Warning label if viewing other role's archive */}

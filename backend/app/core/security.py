@@ -1,10 +1,33 @@
 from __future__ import annotations
+import base64
+import hashlib
 from datetime import datetime, timedelta, timezone
 
 from jose import JWTError, jwt
 import bcrypt
+from cryptography.fernet import Fernet, InvalidToken
 
 from app.core.config import settings
+
+
+def _get_fernet() -> Fernet:
+    """Derive a stable Fernet key from ENCRYPTION_KEY (or SECRET_KEY fallback)."""
+    raw_secret = (settings.ENCRYPTION_KEY or settings.SECRET_KEY).encode("utf-8")
+    derived = base64.urlsafe_b64encode(hashlib.sha256(raw_secret).digest())
+    return Fernet(derived)
+
+
+def encrypt_text(plaintext: str) -> bytes:
+    """Encrypt sensitive text (e.g., extracted resume content) using Fernet."""
+    return _get_fernet().encrypt(plaintext.encode("utf-8"))
+
+
+def decrypt_text(payload: bytes) -> str:
+    """Decrypt Fernet payload; gracefully decodes legacy unencrypted UTF-8 rows."""
+    try:
+        return _get_fernet().decrypt(payload).decode("utf-8")
+    except (InvalidToken, ValueError):
+        return payload.decode("utf-8", errors="replace")
 
 
 # ── Password helpers ─────────────────────────────────────────

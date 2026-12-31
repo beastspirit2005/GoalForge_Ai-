@@ -4,10 +4,10 @@ import { useState, useEffect } from "react"
 import DashboardLayout from "@/components/layout/DashboardLayout"
 import { apiFetch } from "@/lib/api"
 import { getStoredToken, getCurrentUser } from "@/services/auth.service"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { Card } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Input } from "@/components/ui/input"
-import { Users, Search, Target, AlertCircle, ListTodo, Zap, ShieldAlert, Activity } from "lucide-react"
+import { Users, Search, Target, ListTodo, Zap, ShieldAlert, Activity } from "lucide-react"
 
 type GoalType = {
   id: number;
@@ -44,7 +44,7 @@ type HierarchyData = {
 
 export default function EmployeeMyTeamPage() {
   const [hierarchy, setHierarchy] = useState<HierarchyData | null>(null)
-  const [currentUser, setCurrentUser] = useState<any>(null)
+  const [, setCurrentUser] = useState<any>(null)
   const [searchTerm, setSearchTerm] = useState("")
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(false)

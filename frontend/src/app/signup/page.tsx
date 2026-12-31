@@ -2,44 +2,38 @@
 
 import { useState } from "react"
 import Link from "next/link"
-import { BarChart3, BriefcaseBusiness, UserRound, CheckCircle2 } from "lucide-react"
+import { motion } from "motion/react"
+import { BarChart3, BriefcaseBusiness, CheckCircle2, UserRound } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { apiFetch } from "@/lib/api"
 import BrandLogo from "@/components/layout/BrandLogo"
+import { ThemeToggle } from "@/components/ui/ThemeToggle"
+import { EASE_CRISP } from "@/components/motion/primitives"
+import { cn } from "@/lib/utils"
 
-const roles = [
+const ROLES = [
   {
     key: "employee",
     label: "Employee",
-    desc: "Create goals, track performance, earn badges.",
+    desc: "Goals, milestones & check-ins",
     icon: UserRound,
-    gradient: "from-sky-500 to-indigo-500",
-    border: "border-sky-200 dark:border-sky-900/50",
-    bg: "bg-sky-50/40 dark:bg-sky-950/20",
   },
   {
     key: "manager",
     label: "Manager",
-    desc: "Review teams, predictions, and approvals.",
+    desc: "Teams, approvals & risks",
     icon: BriefcaseBusiness,
-    gradient: "from-emerald-500 to-teal-500",
-    border: "border-emerald-200 dark:border-emerald-900/50",
-    bg: "bg-emerald-50/40 dark:bg-emerald-950/20",
   },
   {
     key: "admin",
     label: "Admin",
-    desc: "Org-wide analytics, escalations, cycles.",
+    desc: "Cycles, analytics & governance",
     icon: BarChart3,
-    gradient: "from-violet-500 to-fuchsia-500",
-    border: "border-violet-200 dark:border-violet-900/50",
-    bg: "bg-violet-50/40 dark:bg-violet-950/20",
   },
 ]
 
 export default function SignupPage() {
-
   const [name, setName] = useState("")
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
@@ -48,16 +42,16 @@ export default function SignupPage() {
   const [error, setError] = useState("")
   const [success, setSuccess] = useState(false)
 
-  const handleSignup = async () => {
+  const handleSignup = async (e?: React.FormEvent) => {
+    e?.preventDefault()
+    if (!name || !email || !password) return
     setLoading(true)
     setError("")
-    
     try {
       await apiFetch("/auth/register", {
         method: "POST",
         body: { name, email, password, role },
       })
-      
       setSuccess(true)
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : "Sign-up failed.")
@@ -67,103 +61,191 @@ export default function SignupPage() {
   }
 
   return (
-    <div className="relative grid min-h-screen place-items-center overflow-hidden p-6 bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 selection:bg-indigo-500/10 selection:text-indigo-900 transition-colors duration-300">
-      {/* Background orbs */}
-      <div className="pointer-events-none absolute -left-32 top-0 h-96 w-96 rounded-full bg-indigo-500/5 dark:bg-indigo-500/10 blur-[120px]" />
-      <div className="pointer-events-none absolute bottom-0 right-0 h-80 w-80 rounded-full bg-violet-500/5 dark:bg-violet-500/10 blur-[100px]" />
-
-      <div className="relative z-10 w-full max-w-lg overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-xl shadow-slate-100 dark:shadow-none">
-        <div className="flex flex-col justify-center bg-slate-50/50 dark:bg-slate-900/40 p-8">
-          <Link href="/" className="group transition-opacity hover:opacity-90">
-            <BrandLogo size="lg" />
+    <div className="grid min-h-screen bg-background text-foreground lg:grid-cols-2">
+      <div className="flex flex-col justify-between p-6 sm:p-10">
+        <div className="flex items-center justify-between">
+          <Link href="/" className="transition-opacity hover:opacity-85">
+            <BrandLogo size="sm" hideSubtitle />
           </Link>
-          <h1 className="mt-6 text-3xl font-extrabold leading-tight tracking-tight text-slate-900 dark:text-white">
-            Create your account
-          </h1>
-          <p className="mt-2 text-[13px] leading-6 text-slate-500 dark:text-slate-400 font-medium">
-            Join your team&apos;s GoalForge workspace.
-          </p>
+          <ThemeToggle />
+        </div>
+
+        <motion.div
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.3, ease: EASE_CRISP }}
+          className="mx-auto w-full max-w-md py-10"
+        >
+          <div className="space-y-1.5">
+            <h1 className="text-2xl font-semibold tracking-tight text-foreground">
+              Create your account
+            </h1>
+            <p className="text-sm text-muted-foreground">
+              Join your team&apos;s GoalForge AI workspace.
+            </p>
+          </div>
 
           {success ? (
-            <div className="mt-8 flex flex-col items-center justify-center text-center p-6 border border-emerald-200 dark:border-emerald-900/30 bg-emerald-50 dark:bg-emerald-950/20 rounded-xl">
-              <CheckCircle2 className="h-12 w-12 text-emerald-500 mb-4" />
-              <h2 className="text-lg font-bold text-slate-900 dark:text-white">Registration Successful</h2>
-              <p className="text-sm text-slate-600 dark:text-slate-400 mt-2 mb-6">
-                Your account has been created and is pending admin approval. You will receive an email once it is approved.
+            <div className="surface-card mt-8 flex flex-col items-center p-8 text-center">
+              <CheckCircle2 className="h-10 w-10 text-emerald-600 dark:text-emerald-400" />
+              <h2 className="mt-4 text-base font-semibold text-foreground">
+                Registration submitted
+              </h2>
+              <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
+                Your account is pending administrator approval. You&apos;ll receive an email once
+                it&apos;s ready.
               </p>
-              <Button
-                asChild
-                className="h-10 px-8 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-[13px] font-semibold text-white shadow-md shadow-indigo-600/10 transition-all"
-              >
-                <Link href="/login">Return to Sign In</Link>
+              <Button asChild size="sm" className="mt-6">
+                <Link href="/login">Return to sign in</Link>
               </Button>
             </div>
           ) : (
-            <div className="mt-6 space-y-4">
-              <Input
-                className="h-10 rounded-lg border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 text-[13px] text-slate-800 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-600 focus-visible:ring-indigo-500/20 focus-visible:border-indigo-500 focus-visible:ring-2"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                placeholder="Full Name"
-              />
-              <Input
-                className="h-10 rounded-lg border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 text-[13px] text-slate-800 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-600 focus-visible:ring-indigo-500/20 focus-visible:border-indigo-500 focus-visible:ring-2"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="Email address"
-                type="email"
-              />
-              <Input
-                className="h-10 rounded-lg border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 text-[13px] text-slate-800 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-600 focus-visible:ring-indigo-500/20 focus-visible:border-indigo-500 focus-visible:ring-2"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="Password"
-                type="password"
-              />
-              
-              <div className="pt-2">
-                <p className="text-[12px] font-semibold text-slate-700 dark:text-slate-300 mb-2">Select your role</p>
-                <div className="grid gap-3 sm:grid-cols-3">
-                  {roles.map((r) => {
+            <form onSubmit={handleSignup} className="mt-6 space-y-4">
+              <div className="space-y-1.5">
+                <label htmlFor="signup-name" className="text-xs font-medium text-foreground">
+                  Full name
+                </label>
+                <Input
+                  id="signup-name"
+                  className="h-10 text-sm"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  placeholder="Aarav Mehta"
+                  required
+                />
+              </div>
+
+              <div className="space-y-1.5">
+                <label htmlFor="signup-email" className="text-xs font-medium text-foreground">
+                  Work email
+                </label>
+                <Input
+                  id="signup-email"
+                  type="email"
+                  className="h-10 text-sm"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="name@company.com"
+                  required
+                />
+              </div>
+
+              <div className="space-y-1.5">
+                <label htmlFor="signup-password" className="text-xs font-medium text-foreground">
+                  Password
+                </label>
+                <Input
+                  id="signup-password"
+                  type="password"
+                  className="h-10 text-sm"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="••••••••"
+                  required
+                />
+              </div>
+
+              <div className="space-y-2 pt-1">
+                <p className="text-xs font-medium text-foreground">Select role</p>
+                <div className="grid gap-2.5 sm:grid-cols-3">
+                  {ROLES.map((r) => {
                     const Icon = r.icon
-                    const isSelected = role === r.key
+                    const selected = role === r.key
                     return (
                       <button
+                        type="button"
                         key={r.key}
-                        className={`group relative flex flex-col items-center justify-center rounded-xl border p-4 transition-all duration-300 ${
-                          isSelected ? `${r.border} ${r.bg} ring-2 ring-indigo-500/50 dark:ring-indigo-500/30` : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 hover:border-slate-300 dark:hover:border-slate-700'
-                        }`}
                         onClick={() => setRole(r.key)}
+                        className={cn(
+                          "flex flex-col items-start gap-1.5 rounded-lg border p-3 text-left transition-colors",
+                          selected
+                            ? "border-primary bg-accent/70"
+                            : "border-border bg-card hover:bg-accent/40"
+                        )}
                       >
-                        <span className={`grid h-8 w-8 place-items-center rounded-lg bg-gradient-to-br ${r.gradient} text-white shadow-sm`}>
-                          <Icon className="h-4 w-4" />
+                        <Icon
+                          className={cn(
+                            "h-4 w-4",
+                            selected ? "text-primary" : "text-muted-foreground"
+                          )}
+                        />
+                        <span className="text-xs font-medium text-foreground">{r.label}</span>
+                        <span className="text-[10px] leading-snug text-muted-foreground">
+                          {r.desc}
                         </span>
-                        <p className="mt-2 text-[12px] font-bold text-slate-800 dark:text-slate-250">{r.label}</p>
                       </button>
                     )
                   })}
                 </div>
               </div>
 
-              {error && <p className="text-[12px] text-rose-600 font-medium pt-2">{error}</p>}
-              
+              {error && (
+                <p className="rounded-md border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-xs font-medium text-rose-600 dark:text-rose-400">
+                  {error}
+                </p>
+              )}
+
               <Button
-                className="h-10 w-full mt-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-[13px] font-semibold text-white shadow-md shadow-indigo-600/10 transition-all"
-                onClick={handleSignup}
+                type="submit"
+                className="h-10 w-full text-sm font-medium"
                 disabled={loading || !name || !email || !password}
               >
-                {loading ? "Creating account..." : "Sign Up"}
+                {loading ? "Creating account…" : "Create account"}
               </Button>
-              
-              <p className="text-center text-[12px] text-slate-500 dark:text-slate-400 font-medium pt-2">
+
+              <p className="pt-1 text-center text-xs text-muted-foreground">
                 Already have an account?{" "}
-                <Link href="/login" className="text-indigo-600 dark:text-indigo-400 font-semibold hover:underline">
+                <Link href="/login" className="font-medium text-foreground hover:underline">
                   Sign in
                 </Link>
               </p>
-            </div>
+            </form>
           )}
+        </motion.div>
+
+        <p className="text-[11px] text-muted-foreground">
+          By signing up you agree to our{" "}
+          <Link href="/terms" className="underline underline-offset-2 hover:text-foreground">
+            Terms
+          </Link>{" "}
+          and{" "}
+          <Link href="/privacy" className="underline underline-offset-2 hover:text-foreground">
+            Privacy Policy
+          </Link>
+          .
+        </p>
+      </div>
+
+      <div className="hidden flex-col justify-between border-l border-border bg-muted/40 p-10 lg:flex">
+        <div className="text-xs font-medium uppercase tracking-[0.12em] text-muted-foreground">
+          People · Plans · Progress
         </div>
+        <div className="mx-auto w-full max-w-md space-y-4">
+          <div className="surface-card space-y-3 p-6">
+            <p className="text-xs font-medium text-muted-foreground">New account workflow</p>
+            <ol className="space-y-2.5 text-sm text-foreground">
+              <li className="flex gap-3">
+                <span className="font-mono text-xs text-muted-foreground tabular">01</span>
+                <span>Submit your name, email, and preferred workspace role.</span>
+              </li>
+              <li className="flex gap-3">
+                <span className="font-mono text-xs text-muted-foreground tabular">02</span>
+                <span>Your organization administrator verifies and approves access.</span>
+              </li>
+              <li className="flex gap-3">
+                <span className="font-mono text-xs text-muted-foreground tabular">03</span>
+                <span>Start drafting goals with Gemini or local Ollama immediately.</span>
+              </li>
+            </ol>
+          </div>
+        </div>
+        <p className="text-xs text-muted-foreground">
+          Need help? Visit{" "}
+          <Link href="/support" className="underline underline-offset-2 hover:text-foreground">
+            Support & FAQ
+          </Link>
+          .
+        </p>
       </div>
     </div>
   )

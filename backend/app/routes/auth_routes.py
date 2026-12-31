@@ -6,6 +6,7 @@ from pathlib import Path
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.auth import get_current_user
+from app.core.config import settings
 from app.core.database import get_db
 from app.models.user import User
 from app.schemas.auth_schema import (
@@ -36,6 +37,81 @@ async def register(data: RegisterRequest, db: AsyncSession = Depends(get_db)):
     return user
 
 
+@router.get("/impersonation-status")
+async def get_impersonation_status(current_user: User = Depends(get_current_user)):
+    """Check if the current session is an impersonated session."""
+    is_impersonating = getattr(current_user, "impersonating", False)
+    actor_id = getattr(current_user, "actor_id", None)
+    return {
+        "impersonating": is_impersonating,
+        "actor_id": actor_id,
+        "target_user": {
+            "id": current_user.id,
+            "name": current_user.name,
+            "email": current_user.email,
+            "role": current_user.role,
+        }
+    }
+
+
+@router.post("/restore-session")
+async def restore_session(
+    response: Response,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user)
+):
+    """Restore the original Super Admin identity from an active impersonation session."""
+    from sqlalchemy import select
+    from app.services.audit_service import log_action
+    
+    actor_id = getattr(current_user, "actor_id", None)
+    is_impersonating = getattr(current_user, "impersonating", False)
+    
+    if not is_impersonating or not actor_id:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Current session is not impersonating any user."
+        )
+        
+    actor_result = await db.execute(select(User).where(User.id == actor_id))
+    actor = actor_result.scalar_one_or_none()
+    
+    if not actor or not actor.is_active or actor.role != "super_admin":
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Original administrator identity is invalid or inactive."
+        )
+        
+    # Generate new token for the original super admin
+    token = create_token_for_user(actor)
+    
+    await log_action(
+        db, user_id=actor.id, action="exit_impersonation",
+        entity_type="user", entity_id=current_user.id,
+        new_value={"restored_role": actor.role, "exited_impersonation_of": current_user.email}
+    )
+    
+    response.set_cookie(
+        key="access_token",
+        value=token,
+        httponly=True,
+        secure=settings.cookie_secure,
+        samesite="strict",
+        path="/"
+    )
+    
+    return {
+        "message": "Session restored successfully",
+        "access_token": token,
+        "user": {
+            "id": actor.id,
+            "name": actor.name,
+            "email": actor.email,
+            "role": actor.role
+        }
+    }
+
+
 @router.post("/login", response_model=TokenResponse)
 async def login(response: Response, data: LoginRequest, db: AsyncSession = Depends(get_db)):
     user = await authenticate_user(db, data.email, data.password)
@@ -54,7 +130,7 @@ async def login(response: Response, data: LoginRequest, db: AsyncSession = Depen
         key="access_token",
         value=token,
         httponly=True,
-        secure=True,
+        secure=settings.cookie_secure,
         samesite="strict",
     )
     return TokenResponse(access_token=token)
@@ -172,7 +248,7 @@ async def verify_otp(response: Response, data: OTPVerify, db: AsyncSession = Dep
         key="access_token",
         value=token,
         httponly=True,
-        secure=True,
+        secure=settings.cookie_secure,
         samesite="strict",
     )
     return TokenResponse(access_token=token)
@@ -189,7 +265,7 @@ async def logout(
     response.delete_cookie(
         key="access_token",
         httponly=True,
-        secure=True,
+        secure=settings.cookie_secure,
         samesite="strict",
     )
     return {"message": "Logged out successfully"}
@@ -205,4 +281,3 @@ async def change_password(
         db, current_user, data.current_password, data.new_password
     )
     return user
-

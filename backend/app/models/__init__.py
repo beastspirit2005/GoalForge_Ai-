@@ -15,7 +15,7 @@ from app.models.role import UserRole, GoalStatus, GoalRisk, CheckinStatus, Notif
 from app.models.skill import Skill, UserSkill
 from app.models.target import Target, Task, TaskAssignee, RecommendationFeedback, TaskDependency
 
-# Enterprise V2 models
+# Enterprise V2 & V3 models
 from app.models.team_health_score import TeamHealthScore
 from app.models.burnout_risk import BurnoutRisk
 from app.models.goal_success_prediction import GoalSuccessPrediction
@@ -26,6 +26,8 @@ from app.models.work_points_transaction import PointTransaction
 from app.models.skill_confidence_profile import SkillConfidenceProfile
 from app.models.learning_recommendation import LearningRecommendation
 from app.models.system_setting import SystemSetting
+from app.models.organization import Organization
+from app.models.strategic_objective import StrategicObjective
 
 __all__ = [
     "User",
@@ -54,5 +56,6 @@ __all__ = [
     "GoalSuccessPrediction",
     "PointTransaction",
     "SystemSetting",
-    "TaskAssignee",
+    "Organization",
+    "StrategicObjective",
 ]

@@ -29,6 +29,8 @@ class Target(AuditMixin, Base):
     progress: Mapped[float] = mapped_column(Float, nullable=False, default=0.0)
     deadline: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     status: Mapped[str] = mapped_column(String(20), nullable=False, default="active")
+    strategic_objective_id: Mapped[int | None] = mapped_column(Integer, ForeignKey("strategic_objectives.id", ondelete="SET NULL"), nullable=True)
+    organization_id: Mapped[int | None] = mapped_column(Integer, ForeignKey("organizations.id", ondelete="SET NULL"), nullable=True)
     
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
@@ -36,6 +38,7 @@ class Target(AuditMixin, Base):
     tasks = relationship("Task", back_populates="target", cascade="all, delete-orphan")
     required_skills = relationship("TargetRequiredSkill", cascade="all, delete-orphan")
     manager = relationship("User", foreign_keys=[manager_id])
+    strategic_objective = relationship("StrategicObjective", back_populates="targets")
 
 
 class TaskAssignee(Base):

@@ -33,11 +33,12 @@ type RequestOptions = {
   body?: unknown
   token?: string
   headers?: Headers | Record<string, string>
+  cache?: RequestCache
 }
 
 export async function apiFetch<T = unknown>(
   path: string,
-  { method = "GET", body, token, headers: customHeaders }: RequestOptions = {},
+  { method = "GET", body, token, headers: customHeaders, cache }: RequestOptions = {},
 ): Promise<T> {
   const headers: Record<string, string> = {
     "Content-Type": "application/json",
@@ -60,6 +61,7 @@ export async function apiFetch<T = unknown>(
       body: body ? JSON.stringify(body) : undefined,
       signal: controller.signal,
       credentials: "include",
+      ...(cache ? { cache } : {}),
     })
 
     clearTimeout(timeoutId)

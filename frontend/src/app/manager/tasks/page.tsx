@@ -52,8 +52,12 @@ async function fetchData() {
       const tData = await listTargets()
       setTargets(tData)
       
-      const members = await getTeamMembers()
-      setTeamMembers(members)
+      try {
+        const members = await getTeamMembers()
+        setTeamMembers(members)
+      } catch (err) {
+        console.warn("Could not fetch team members:", err)
+      }
 
       try {
         const goals = await getTeamGoals()

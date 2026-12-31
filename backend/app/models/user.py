@@ -38,6 +38,11 @@ class User(Base):
     work_points: Mapped[float] = mapped_column(Float, default=0.0, server_default="0")
     
     # Enterprise Org fields
+    organization_id: Mapped[int | None] = mapped_column(
+        Integer,
+        ForeignKey("organizations.id", ondelete="SET NULL", use_alter=True, name="fk_users_organization_id"),
+        nullable=True,
+    )
     department_id: Mapped[int | None] = mapped_column(Integer, nullable=True)
     org_tree_path: Mapped[str | None] = mapped_column(String(500), nullable=True)
 
@@ -54,6 +59,7 @@ class User(Base):
     managed_employees = relationship("User", backref="manager", remote_side="User.id", foreign_keys=[manager_id])
     admin_assigned_users = relationship("User", backref="admin", remote_side="User.id", foreign_keys=[admin_id])
     user_skills = relationship("UserSkill", back_populates="user", cascade="all, delete-orphan")
+    organization = relationship("Organization", foreign_keys=[organization_id])
 
 
     def __repr__(self) -> str:

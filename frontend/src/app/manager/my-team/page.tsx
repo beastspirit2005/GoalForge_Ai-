@@ -48,7 +48,7 @@ type HierarchyData = {
 
 export default function ManagerMyTeamPage() {
   const [hierarchy, setHierarchy] = useState<HierarchyData | null>(null)
-  const [currentUser, setCurrentUser] = useState<any>(null)
+  const [, setCurrentUser] = useState<any>(null)
   const [searchTerm, setSearchTerm] = useState("")
   const [roleFilter, setRoleFilter] = useState("all")
   const [statusFilter, setStatusFilter] = useState<"all" | "active" | "idle">("all")

@@ -8,6 +8,7 @@ const proxyTarget =
   "http://127.0.0.1:8000";
 
 const nextConfig: NextConfig = {
+  ...(process.env.VERCEL ? {} : { output: "standalone" as const }),
   async rewrites() {
     const isVercel = process.env.VERCEL === "1" || !!process.env.VERCEL_URL || !!process.env.VERCEL_ENV;
     if (isVercel && !externalBackend && !process.env.API_PROXY_TARGET) {

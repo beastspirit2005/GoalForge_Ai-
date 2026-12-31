@@ -4,6 +4,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.future import select
 
 from app.models.user import User
+from app.models.work_points_transaction import PointTransaction
 from app.services.crypto import issue_work_token, get_wallet_balance
 
 # Gamification point rules
@@ -16,10 +17,18 @@ POINT_RULES = {
 }
 
 
-async def award_points(db: AsyncSession, user_id: int, amount: float, reason: str) -> float:
+async def award_points(
+    db: AsyncSession,
+    user_id: int,
+    amount: float,
+    reason: str,
+    related_entity_type: str | None = None,
+    related_entity_id: int | None = None,
+) -> float:
     """
-    Awards work points to a user in the traditional DB and
-    simultaneously issues ForgeTokens on the mock blockchain.
+    Awards work points to a user in the traditional DB,
+    persists a ledger PointTransaction, guarantees idempotency against duplicate awards,
+    and simultaneously issues ForgeTokens on the mock blockchain.
     """
     result = await db.execute(select(User).where(User.id == user_id))
     user = result.scalar_one_or_none()
@@ -27,23 +36,63 @@ async def award_points(db: AsyncSession, user_id: int, amount: float, reason: st
     if not user:
         raise ValueError(f"User {user_id} not found")
 
+    # Idempotency check: if an award transaction already exists for this entity and reason, return existing points
+    if related_entity_type and related_entity_id:
+        existing_tx = await db.execute(
+            select(PointTransaction).where(
+                PointTransaction.user_id == user_id,
+                PointTransaction.related_entity_type == related_entity_type,
+                PointTransaction.related_entity_id == related_entity_id,
+                PointTransaction.reason == reason,
+            )
+        )
+        if existing_tx.scalar_one_or_none() is not None:
+            # Already awarded, do not double-count
+            return user.work_points
+
     # Update DB points
     user.work_points += amount
+    
+    # Record transaction ledger entry
+    txn = PointTransaction(
+        user_id=user_id,
+        points_delta=int(amount),
+        reason=reason,
+        related_entity_type=related_entity_type,
+        related_entity_id=related_entity_id,
+    )
+    db.add(txn)
     await db.flush()
     await db.refresh(user)
 
     # Issue crypto token
-    issue_work_token(user_id, amount, reason)
+    try:
+        issue_work_token(user_id, amount, reason)
+    except Exception:
+        pass
 
     return user.work_points
 
 
-async def award_for_action(db: AsyncSession, user_id: int, action: str) -> float | None:
+async def award_for_action(
+    db: AsyncSession,
+    user_id: int,
+    action: str,
+    related_entity_type: str | None = None,
+    related_entity_id: int | None = None,
+) -> float | None:
     """Award points based on a predefined action type."""
     points = POINT_RULES.get(action)
     if points is None:
         return None
-    return await award_points(db, user_id, points, action)
+    return await award_points(
+        db,
+        user_id,
+        points,
+        action,
+        related_entity_type=related_entity_type,
+        related_entity_id=related_entity_id,
+    )
 
 
 async def get_user_points(db: AsyncSession, user_id: int) -> dict:

@@ -1,10 +1,10 @@
 """AI Employee Matcher — scores and ranks employees for task assignments."""
 
-from sqlalchemy import func, select
+from sqlalchemy import func, select, or_
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.user import User
-from app.models.target import Task
+from app.models.target import Task, TaskAssignee
 from app.models.skill import Skill, UserSkill
 from app.models.goal import Goal
 
@@ -56,10 +56,16 @@ async def score_employee_for_task(
     if completion_rate > 0.8:
         reasons.append(f"✓ {completion_rate*100:.0f}% completion rate")
 
-    # 3. Availability (20%)
+    # 3. Availability (20%) — includes both direct and multi-assignee tasks
     active_tasks_result = await db.execute(
         select(func.count()).select_from(Task)
-        .where(Task.assigned_to == employee.id, Task.status.in_(["pending", "assigned", "active"]))
+        .where(
+            or_(
+                Task.assigned_to == employee.id,
+                Task.id.in_(select(TaskAssignee.task_id).where(TaskAssignee.user_id == employee.id))
+            ),
+            Task.status.in_(["pending", "assigned", "active"])
+        )
     )
     active_tasks = active_tasks_result.scalar() or 0
     max_tasks = 5
@@ -114,7 +120,12 @@ async def recommend_employees_for_task(
     if not task:
         return {"error": "Task not found"}
 
-    required_skills = [s.strip() for s in (task.required_skills or "").split(",") if s.strip()]
+    if isinstance(task.required_skills, list):
+        required_skills = [s.skill_name if hasattr(s, "skill_name") else str(s) for s in task.required_skills]
+    elif isinstance(task.required_skills, str):
+        required_skills = [s.strip() for s in task.required_skills.split(",") if s.strip()]
+    else:
+        required_skills = []
 
     # Get all employees
     employees_result = await db.execute(

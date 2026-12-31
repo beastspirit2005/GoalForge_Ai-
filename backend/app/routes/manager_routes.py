@@ -58,6 +58,11 @@ async def approve(
     goal = await get_goal_by_id(db, goal_id)
     if not goal:
         raise HTTPException(status_code=404, detail="Goal not found")
+    if current_user.role not in ("admin", "super_admin"):
+        owner_res = await db.execute(select(User).where(User.id == goal.user_id))
+        owner = owner_res.scalar_one_or_none()
+        if not owner or owner.manager_id != current_user.id:
+            raise HTTPException(status_code=403, detail="Not authorized: this employee does not report to you")
 
     if data.action == "approve":
         is_edited = (data.weightage is not None and data.weightage != goal.weightage) or \
@@ -106,6 +111,11 @@ async def lock(
     goal = await get_goal_by_id(db, goal_id)
     if not goal:
         raise HTTPException(status_code=404, detail="Goal not found")
+    if current_user.role not in ("admin", "super_admin"):
+        owner_res = await db.execute(select(User).where(User.id == goal.user_id))
+        owner = owner_res.scalar_one_or_none()
+        if not owner or owner.manager_id != current_user.id:
+            raise HTTPException(status_code=403, detail="Not authorized: this employee does not report to you")
     goal = await lock_goal(db, goal)
     await log_action(db, user_id=current_user.id, action="goal_locked", entity_type="goal", entity_id=goal.id)
     return {"status": goal.status}
@@ -122,6 +132,11 @@ async def add_comment(
     checkin = result.scalar_one_or_none()
     if not checkin:
         raise HTTPException(status_code=404, detail="Check-in not found")
+    if current_user.role not in ("admin", "super_admin"):
+        owner_res = await db.execute(select(User).where(User.id == checkin.user_id))
+        owner = owner_res.scalar_one_or_none()
+        if not owner or owner.manager_id != current_user.id:
+            raise HTTPException(status_code=403, detail="Not authorized: this employee does not report to you")
     checkin.manager_comment = comment
     await db.flush()
     await db.refresh(checkin)
@@ -137,15 +152,17 @@ async def get_team_members(
     """Get all active employees managed by the current manager."""
     from sqlalchemy import select, or_
     from app.models.user import User as UserModel
-    result = await db.execute(
-        select(UserModel).where(
+    if current_user.role == "super_admin":
+        stmt = select(UserModel).where(UserModel.is_active == True)
+    else:
+        stmt = select(UserModel).where(
             or_(
                 UserModel.manager_id == current_user.id,
                 UserModel.admin_id == current_user.id
             ),
             UserModel.is_active == True
         )
-    )
+    result = await db.execute(stmt)
     members = result.scalars().all()
     return [
         {"id": m.id, "name": m.name, "email": m.email, "role": m.role, "department": m.department}

@@ -11,6 +11,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 import { addLocalDemoGoal } from "@/lib/local-demo-goals"
+import { apiFetch } from "@/lib/api"
 import { generateGoalPlan, createLocalGoalPlan, type GeneratePlanResponse } from "@/services/ai.service"
 import { createGoal, generateGoalPlan as generateStoredGoalPlan } from "@/services/goal.service"
 import { getStoredToken } from "@/services/auth.service"
@@ -45,19 +46,17 @@ export default function GoalForm() {
 
   useEffect(() => {
     if (aiProvider === "ollama") {
-      fetch(`${process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000"}/ai/models`)
-        .then(res => res.json())
-        .then(data => {
-          if (data && data.models && data.models.length > 0) {
-            setOllamaModels(data.models)
-            if (!data.models.includes(aiModel)) {
-              setAiModel(data.models[0])
-            }
+      apiFetch<{ models?: string[] }>("/ai/models")
+        .then((data) => {
+          const models = data?.models
+          if (models && models.length > 0) {
+            setOllamaModels(models)
+            setAiModel((prev) => (models.includes(prev) ? prev : models[0]))
           } else {
             setOllamaModels(["llama3:8b", "mistral:latest", "qwen3.6:latest"])
           }
         })
-        .catch(err => {
+        .catch((err) => {
           console.warn("Could not fetch Ollama models from backend", err)
           setOllamaModels(["llama3:8b", "mistral:latest", "qwen3.6:latest"])
         })

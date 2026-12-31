@@ -1,10 +1,14 @@
 '''Email service – sends transactional emails via Brevo SMTP.'''
 
+import html as html_lib
+import logging
 import os
 import smtplib
 from email.mime.text import MIMEText
 from email.mime.multipart import MIMEMultipart
 from app.core.config import settings
+
+logger = logging.getLogger("goalforge")
 
 
 class EmailDeliveryError(RuntimeError):
@@ -38,10 +42,21 @@ def is_demo_mode() -> bool:
     return settings.DEMO_MODE
 
 
-def _send_email(to_email: str, subject: str, text: str, html: str):
+def _sanitize_header(value: str) -> str:
+    """Strip CR/LF characters to prevent SMTP header injection."""
+    return value.replace("\r", " ").replace("\n", " ").strip()
+
+
+def _send_email(
+    to_email: str,
+    subject: str,
+    text: str,
+    html: str,
+    reply_to: str | None = None,
+):
     # Skip actual email sending if DEMO_MODE is explicitly enabled
     if is_demo_mode():
-        print(f"[DEMO MODE] Skipping smtplib SMTP email sending to {to_email}.")
+        logger.info("[DEMO MODE] Skipping SMTP email sending to %s.", to_email)
         return
 
     cfg = _get_smtp_config()
@@ -51,22 +66,77 @@ def _send_email(to_email: str, subject: str, text: str, html: str):
     from_addr = cfg["from_email"] or cfg["user"]
 
     msg = MIMEMultipart("alternative")
-    msg["Subject"] = subject
-    msg["From"] = f'{cfg["from_name"]} <{from_addr}>'
-    msg["To"] = to_email
+    msg["Subject"] = _sanitize_header(subject)
+    msg["From"] = f'{_sanitize_header(cfg["from_name"])} <{_sanitize_header(from_addr)}>'
+    msg["To"] = _sanitize_header(to_email)
+    if reply_to:
+        msg["Reply-To"] = _sanitize_header(reply_to)
 
     msg.attach(MIMEText(text, "plain"))
     msg.attach(MIMEText(html, "html"))
 
     try:
-        print(f"Connecting to SMTP {cfg['host']}:{cfg['port']}...")
+        logger.info("Connecting to SMTP %s:%s", cfg["host"], cfg["port"])
         with smtplib.SMTP(cfg["host"], cfg["port"], timeout=15) as server:
             server.starttls()
             server.login(cfg["user"], cfg["password"])
             server.sendmail(from_addr, to_email, msg.as_string())
-            print(f"Email sent successfully to {to_email}")
+            logger.info("Email sent successfully to %s", to_email)
     except Exception as e:
         raise EmailDeliveryError(f"Failed to send email to {to_email}: {e}") from e
+
+
+def send_contact_email(
+    sender_name: str,
+    sender_email: str,
+    topic: str,
+    subject: str,
+    message: str,
+):
+    """Forward a public /contact submission to the configured CONTACT_EMAIL inbox."""
+    recipient = settings.contact_recipient_email
+    if not recipient and not is_demo_mode():
+        raise EmailDeliveryError(
+            "Contact recipient email (CONTACT_EMAIL) is not configured on this server."
+        )
+
+    safe_topic = _sanitize_header(topic.title())
+    safe_subject = _sanitize_header(subject)
+    safe_name = _sanitize_header(sender_name)
+    safe_email = _sanitize_header(sender_email)
+
+    text_body = (
+        f"New GoalForge AI contact submission\n"
+        f"Topic: {safe_topic}\n"
+        f"From: {safe_name} <{safe_email}>\n"
+        f"Subject: {safe_subject}\n\n"
+        f"{message}\n"
+    )
+
+    escaped_message = html_lib.escape(message).replace("\n", "<br>")
+    html_body = f"""
+    <html>
+      <body style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; line-height: 1.5; color: #18181b;">
+        <h2 style="margin: 0 0 12px; color: #4f46e5;">GoalForge AI — Contact Inquiry</h2>
+        <div style="background: #f4f4f5; border: 1px solid #e4e4e7; border-radius: 8px; padding: 14px; margin-bottom: 16px;">
+          <p style="margin: 4px 0;"><strong>Topic:</strong> {html_lib.escape(safe_topic)}</p>
+          <p style="margin: 4px 0;"><strong>From:</strong> {html_lib.escape(safe_name)} &lt;{html_lib.escape(safe_email)}&gt;</p>
+          <p style="margin: 4px 0;"><strong>Subject:</strong> {html_lib.escape(safe_subject)}</p>
+        </div>
+        <div style="padding: 12px 0; font-size: 14px;">{escaped_message}</div>
+        <hr style="border: 0; border-top: 1px solid #e4e4e7; margin: 20px 0;" />
+        <p style="color: #71717a; font-size: 12px;">Reply directly to this email to respond to {html_lib.escape(safe_name)}.</p>
+      </body>
+    </html>
+    """
+
+    _send_email(
+        to_email=recipient or "demo@localhost",
+        subject=f"[GoalForge Contact · {safe_topic}] {safe_subject}",
+        text=text_body,
+        html=html_body,
+        reply_to=safe_email,
+    )
 
 
 def send_approval_email(to_email: str, user_name: str, role: str):

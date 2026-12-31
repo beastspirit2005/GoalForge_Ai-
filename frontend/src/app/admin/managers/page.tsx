@@ -6,9 +6,8 @@ import { apiFetch } from "@/lib/api"
 import { getStoredToken, getCurrentUser } from "@/services/auth.service"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-import { Users, Search, Target, AlertCircle, CheckCircle2, User, Zap, Mail, ShieldAlert, ListTodo, Filter } from "lucide-react"
+import { Users, Search, Target, AlertCircle, User, Zap, ShieldAlert, ListTodo } from "lucide-react"
 
 type UserType = {
   id: number;
@@ -104,6 +103,7 @@ export default function AdminManagersPage() {
       }
     }
     fetchData()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   const isSuperAdmin = currentUser?.role === "super_admin"

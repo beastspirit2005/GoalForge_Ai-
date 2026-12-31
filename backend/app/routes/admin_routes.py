@@ -76,6 +76,12 @@ async def edit_user(
     if not user:
         raise HTTPException(status_code=404, detail="User not found")
 
+    # Protection: Only a super_admin can modify a super_admin account
+    if user.role == "super_admin" and current_user.role != "super_admin":
+        raise HTTPException(status_code=403, detail="Only super administrators can modify super administrator accounts.")
+
+
+
     if data.role is not None and data.role != "super_admin" and user.role == "super_admin":
         super_admins = await db.execute(select(User).where(User.role == "super_admin", User.is_active == True))
         if len(super_admins.scalars().all()) <= 1:
@@ -106,6 +112,8 @@ async def approve_user(
         if not user:
             raise HTTPException(status_code=404, detail="User not found")
 
+
+
         user.is_approved = True
         await db.flush()
         await db.refresh(user)
@@ -119,7 +127,8 @@ async def approve_user(
             try:
                 send_approval_email(user.email, user.name, user.role)
             except EmailDeliveryError as exc:
-                print(f"Approval email was not sent for user {user.id}: {exc}")
+                import logging
+                logging.getLogger("goalforge").warning("Approval email was not sent for user %s: %s", user.id, exc)
 
         loop = asyncio.get_event_loop()
         await loop.run_in_executor(None, send_approval_email_safely)
@@ -145,6 +154,8 @@ async def delete_user(
     user = result.scalar_one_or_none()
     if not user:
         raise HTTPException(status_code=404, detail="User not found")
+
+
         
     if user.role == "super_admin":
         super_admins = await db.execute(select(User).where(User.role == "super_admin", User.is_active == True))
@@ -230,6 +241,76 @@ async def audit_logs(
         for l in logs
     ]
 
+
+@router.get("/compliance/audit-export")
+async def export_audit_logs_compliance(
+    entity_type: str | None = None,
+    skip: int = 0,
+    limit: int = 500,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(require_role("admin", "super_admin")),
+):
+    """
+    Enterprise Compliance Audit Log Export.
+    Validates individual cryptographic HMAC signatures and chain integrity.
+    """
+    import hmac
+    import hashlib
+    from app.core.config import settings
+    from datetime import datetime, timezone
+    from sqlalchemy import select
+    from app.models.audit_log import AuditLog
+
+    query = select(AuditLog).order_by(AuditLog.id.asc()).offset(skip).limit(limit)
+    if entity_type:
+        query = query.where(AuditLog.entity_type == entity_type)
+    result = await db.execute(query)
+    logs = list(result.scalars().all())
+
+    records = []
+    chain_intact = True
+    prev_observed_hash = None
+
+    for idx, log in enumerate(logs):
+        payload = f"{log.id}:{log.action}:{log.user_id}:{log.created_at}:{log.prev_hash or ''}"
+        expected = hmac.new(
+            settings.AUDIT_HMAC_KEY.encode("utf-8"),
+            payload.encode("utf-8"),
+            hashlib.sha256
+        ).hexdigest()
+
+        sig_valid = (expected == log.entry_hash) if log.entry_hash else False
+
+        if idx > 0 and log.prev_hash != prev_observed_hash:
+            chain_intact = False
+
+        prev_observed_hash = log.entry_hash
+
+        records.append({
+            "id": log.id,
+            "user_id": log.user_id,
+            "action": log.action,
+            "entity_type": log.entity_type,
+            "entity_id": log.entity_id,
+            "old_value": log.old_value,
+            "new_value": log.new_value,
+            "created_at": str(log.created_at) if log.created_at else None,
+            "prev_hash": log.prev_hash,
+            "entry_hash": log.entry_hash,
+            "signature_valid": sig_valid,
+        })
+
+    all_valid = all(r["signature_valid"] for r in records) if records else True
+
+    return {
+        "status": "success",
+        "exported_at": datetime.now(timezone.utc).isoformat(),
+        "exported_by": current_user.email,
+        "total_records": len(records),
+        "chain_intact": chain_intact and all_valid,
+        "records": records,
+    }
+
 from pydantic import BaseModel
 from app.services.settings_service import SystemSettingsCache
 
@@ -296,11 +377,12 @@ async def impersonate_user(
         entity_type="user", entity_id=target_user.id
     )
 
+    from app.core.config import settings
     response.set_cookie(
         key="access_token",
         value=access_token,
         httponly=True,
-        secure=True,
+        secure=settings.cookie_secure,
         samesite="strict",
         path="/"
     )
@@ -331,7 +413,8 @@ async def get_available_gemini_models(
         models = genai.list_models()
         return [m.name.replace("models/", "") for m in models if "generateContent" in m.supported_generation_methods]
     except Exception as e:
-        print("Error fetching Gemini models:", e)
+        import logging
+        logging.getLogger("goalforge").warning("Error fetching Gemini models: %s", e)
         return ["gemini-2.5-flash", "gemini-2.5-pro", "gemini-1.5-flash", "gemini-1.5-pro"]
 
 import psutil

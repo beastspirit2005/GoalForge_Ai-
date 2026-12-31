@@ -63,6 +63,30 @@ export async function logoutUser(): Promise<{ message: string }> {
   })
 }
 
+export interface ImpersonationStatus {
+  impersonating: boolean
+  actor_id: number | null
+  target_user?: {
+    id: number
+    name: string
+    email: string
+    role: string
+  }
+}
+
+export async function getImpersonationStatus(): Promise<ImpersonationStatus> {
+  return apiFetch<ImpersonationStatus>("/auth/impersonation-status")
+}
+
+export async function restoreSession(): Promise<{ message: string; access_token: string; user: User }> {
+  const res = await apiFetch<{ message: string; access_token: string; user: User }>("/auth/restore-session", {
+    method: "POST",
+  })
+  _user = res.user
+  setLoginTimestamp()
+  return res
+}
+
 export async function apiFetchWithCriticalOtp<T>(
   url: string,
   otpCode: string,

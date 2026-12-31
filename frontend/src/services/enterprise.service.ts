@@ -1,102 +1,29 @@
 /**
- * Enterprise V2 API Service — all new Enterprise endpoint calls.
+ * Enterprise V2 API Service — unified on the shared apiFetch client.
  */
 
-import { API_URL } from "@/lib/api"
-import { getStoredToken } from "@/services/auth.service"
+import { API_URL, apiFetch } from "@/lib/api"
 import { getGeminiKeyMode, getCustomGeminiKey } from "@/lib/gemini-storage"
 
-async function apiFetchRaw<T = unknown>(path: string): Promise<T> {
-  const token = getStoredToken()
-  const headers: Record<string, string> = { "Content-Type": "application/json" }
-  if (token) headers["Authorization"] = `Bearer ${token}`
-
-  const res = await fetch(`${API_URL}${path}`, {
-    credentials: "include",
-    cache: "no-store",
-    headers,
-  })
-  if (res.status === 401) {
-    if (typeof window !== "undefined") {
-      window.location.href = "/login"
-    }
-    throw new Error(`API error ${res.status}: Unauthorized`)
-  }
-  if (!res.ok) {
-    throw new Error(`API error ${res.status}`)
-  }
-  return res.json()
-}
-
-async function apiPostRaw<T = unknown>(path: string, body?: unknown): Promise<T> {
-  const token = getStoredToken()
-  const headers: Record<string, string> = { "Content-Type": "application/json" }
-  if (token) headers["Authorization"] = `Bearer ${token}`
+function buildGeminiHeaders(): Record<string, string> | undefined {
   if (getGeminiKeyMode() === "custom") {
     const customKey = getCustomGeminiKey()
-    if (customKey) headers["X-Gemini-Key"] = customKey
+    if (customKey) return { "X-Gemini-Key": customKey }
   }
-
-  const res = await fetch(`${API_URL}${path}`, {
-    method: "POST",
-    credentials: "include",
-    headers,
-    body: body ? JSON.stringify(body) : undefined,
-  })
-  if (res.status === 401) {
-    if (typeof window !== "undefined") {
-      window.location.href = "/login"
-    }
-    throw new Error(`API error ${res.status}: Unauthorized`)
-  }
-  if (!res.ok) {
-    throw new Error(`API error ${res.status}`)
-  }
-  return res.json()
+  return undefined
 }
 
-async function apiPutRaw<T = unknown>(path: string, body?: unknown): Promise<T> {
-  const token = getStoredToken()
-  const headers: Record<string, string> = { "Content-Type": "application/json" }
-  if (token) headers["Authorization"] = `Bearer ${token}`
+const apiFetchRaw = <T = unknown>(path: string): Promise<T> =>
+  apiFetch<T>(path, { cache: "no-store" })
 
-  const res = await fetch(`${API_URL}${path}`, {
-    method: "PUT",
-    credentials: "include",
-    headers,
-    body: body ? JSON.stringify(body) : undefined,
-  })
-  if (res.status === 401) {
-    if (typeof window !== "undefined") {
-      window.location.href = "/login"
-    }
-    throw new Error(`API error ${res.status}: Unauthorized`)
-  }
-  if (!res.ok) {
-    throw new Error(`API error ${res.status}`)
-  }
-  return res.json()
-}
+const apiPostRaw = <T = unknown>(path: string, body?: unknown): Promise<T> =>
+  apiFetch<T>(path, { method: "POST", body, headers: buildGeminiHeaders() })
 
-async function apiDeleteRaw(path: string): Promise<void> {
-  const token = getStoredToken()
-  const headers: Record<string, string> = {}
-  if (token) headers["Authorization"] = `Bearer ${token}`
+const apiPutRaw = <T = unknown>(path: string, body?: unknown): Promise<T> =>
+  apiFetch<T>(path, { method: "PUT", body })
 
-  const res = await fetch(`${API_URL}${path}`, {
-    method: "DELETE",
-    credentials: "include",
-    headers,
-  })
-  if (res.status === 401) {
-    if (typeof window !== "undefined") {
-      window.location.href = "/login"
-    }
-    throw new Error(`API error ${res.status}: Unauthorized`)
-  }
-  if (!res.ok) {
-    throw new Error(`API error ${res.status}`)
-  }
+const apiDeleteRaw = async (path: string): Promise<void> => {
+  await apiFetch<void>(path, { method: "DELETE" })
 }
 
 // ── AI Recommendations ──────────────────────────────────────────────
@@ -157,6 +84,28 @@ export const searchTalent = (skills: string, minProficiency = 0, department?: st
   return apiFetchRaw<any>(`/talent/search?${params}`)
 }
 
+// ── Strategic Objectives (OKR Alignment) ────────────────────────────
+export const listStrategicObjectives = () =>
+  apiFetchRaw<any[]>(`/strategic-objectives`)
+
+export const createStrategicObjective = (data: any) =>
+  apiPostRaw<any>(`/strategic-objectives`, data)
+
+export const getStrategicObjective = (id: number) =>
+  apiFetchRaw<any>(`/strategic-objectives/${id}`)
+
+export const updateStrategicObjective = (id: number, data: any) =>
+  apiPutRaw<any>(`/strategic-objectives/${id}`, data)
+
+export const deleteStrategicObjective = (id: number) =>
+  apiDeleteRaw(`/strategic-objectives/${id}`)
+
+export const linkTargetToObjective = (objectiveId: number, targetId: number) =>
+  apiPostRaw<any>(`/strategic-objectives/${objectiveId}/link-target?target_id=${targetId}`)
+
+export const getAlignmentTree = (objectiveId: number) =>
+  apiFetchRaw<any>(`/strategic-objectives/${objectiveId}/alignment-tree`)
+
 // ── Dependencies ────────────────────────────────────────────────────
 export const getTaskDependencies = (taskId: number) =>
   apiFetchRaw<any>(`/dependencies/task/${taskId}`)
@@ -164,17 +113,28 @@ export const getTaskDependencies = (taskId: number) =>
 export const addDependency = (taskId: number, dependsOnId: number) =>
   apiPostRaw<any>(`/dependencies/add?task_id=${taskId}&depends_on_id=${dependsOnId}`)
 
+export const removeDependency = (taskId: number, dependsOnId: number) =>
+  apiDeleteRaw(`/dependencies/remove?task_id=${taskId}&depends_on_id=${dependsOnId}`)
+
+export const getBlockedTasks = (targetId?: number) =>
+  apiFetchRaw<any>(`/dependencies/blocked-tasks${targetId ? `?target_id=${targetId}` : ""}`)
+
+export const getDagGraph = (targetId: number) =>
+  apiFetchRaw<any>(`/dependencies/dag-graph/${targetId}`)
+
 export const getImpactAnalysis = (taskId: number) =>
   apiFetchRaw<any>(`/dependencies/impact-analysis/${taskId}`)
+
+// ── Compliance ──────────────────────────────────────────────────────
+export const getComplianceAuditExport = (entityType?: string, skip = 0, limit = 500) =>
+  apiFetchRaw<any>(`/admin/compliance/audit-export?skip=${skip}&limit=${limit}${entityType ? `&entity_type=${entityType}` : ""}`)
 
 // ── Skill Intelligence ──────────────────────────────────────────────
 export const uploadResume = (file: File, aiProvider = "gemini", aiModel = "gemini-2.5-flash") => {
   const formData = new FormData()
   formData.append("file", file)
 
-  const token = getStoredToken()
   const headers: Record<string, string> = {}
-  if (token) headers["Authorization"] = `Bearer ${token}`
   if (getGeminiKeyMode() === "custom") {
     const customKey = getCustomGeminiKey()
     if (customKey) headers["X-Gemini-Key"] = customKey
@@ -185,9 +145,10 @@ export const uploadResume = (file: File, aiProvider = "gemini", aiModel = "gemin
     credentials: "include",
     headers,
     body: formData,
-  }).then((res) => {
+  }).then(async (res) => {
     if (!res.ok) {
-      throw new Error(`API error ${res.status}`)
+      const err = await res.json().catch(() => ({}))
+      throw new Error(typeof err?.detail === "string" ? err.detail : `API error ${res.status}`)
     }
     return res.json()
   })

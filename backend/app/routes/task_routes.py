@@ -206,6 +206,11 @@ async def auto_assign_task(
     task = task_result.scalar_one_or_none()
     if not task:
         raise HTTPException(status_code=404, detail="Task not found")
+    if current_user.role not in ("admin", "super_admin"):
+        target_res = await db.execute(select(Target).where(Target.id == task.target_id))
+        target = target_res.scalar_one_or_none()
+        if not target or target.manager_id != current_user.id:
+            raise HTTPException(status_code=403, detail="Not authorized to modify or delete this task")
 
     target_result = await db.execute(select(Target).where(Target.id == task.target_id))
     target = target_result.scalar_one_or_none()
@@ -338,6 +343,11 @@ async def update_task(
     task = res.scalar_one_or_none()
     if not task:
         raise HTTPException(status_code=404, detail="Task not found")
+    if current_user.role not in ("admin", "super_admin"):
+        target_res = await db.execute(select(Target).where(Target.id == task.target_id))
+        target = target_res.scalar_one_or_none()
+        if not target or target.manager_id != current_user.id:
+            raise HTTPException(status_code=403, detail="Not authorized to modify or delete this task")
     
     if data.title is not None: task.title = data.title
     if data.description is not None: task.description = data.description
@@ -388,6 +398,11 @@ async def delete_task(
     task = res.scalar_one_or_none()
     if not task:
         raise HTTPException(status_code=404, detail="Task not found")
+    if current_user.role not in ("admin", "super_admin"):
+        target_res = await db.execute(select(Target).where(Target.id == task.target_id))
+        target = target_res.scalar_one_or_none()
+        if not target or target.manager_id != current_user.id:
+            raise HTTPException(status_code=403, detail="Not authorized to modify or delete this task")
     await db.delete(task)
     await db.commit()
     return None

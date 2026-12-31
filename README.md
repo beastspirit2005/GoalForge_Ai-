@@ -5,11 +5,13 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Next.js-14-black?style=for-the-badge&logo=next.js" alt="Next.js" />
-  <img src="https://img.shields.io/badge/FastAPI-0.100+-009688?style=for-the-badge&logo=fastapi" alt="FastAPI" />
+  <img src="https://img.shields.io/badge/Next.js-16-black?style=for-the-badge&logo=next.js" alt="Next.js" />
+  <img src="https://img.shields.io/badge/React-19-61DAFB?style=for-the-badge&logo=react&logoColor=000" alt="React" />
+  <img src="https://img.shields.io/badge/FastAPI-0.115+-009688?style=for-the-badge&logo=fastapi" alt="FastAPI" />
   <img src="https://img.shields.io/badge/PostgreSQL-16-4169E1?style=for-the-badge&logo=postgresql" alt="PostgreSQL" />
   <img src="https://img.shields.io/badge/Ollama-Local%20AI-orange?style=for-the-badge&logo=ollama" alt="Ollama" />
-  <img src="https://img.shields.io/badge/Docker-Supported-blue?style=for-the-badge&logo=docker" alt="Docker" />
+  <img src="https://img.shields.io/docker/pulls/1065925/goalforge-frontend?style=for-the-badge&logo=docker&label=Frontend%20Pulls" alt="Docker Hub Frontend Pulls" />
+  <img src="https://img.shields.io/docker/pulls/1065925/goalforge-backend?style=for-the-badge&logo=docker&label=Backend%20Pulls" alt="Docker Hub Backend Pulls" />
 </p>
 
 ---
@@ -79,9 +81,9 @@ Engineered to adhere to high-grade corporate security standards:
 ## Technology Stack
 
 ### Frontend
-*   **Framework**: Next.js 14 (App Router)
-*   **Styling**: Modern CSS with deep glassmorphic visuals
-*   **State Management and Utilities**: React Hooks, Axios, Lucide Icons, Mermaid.js
+*   **Framework**: Next.js 16 (App Router, Standalone Docker Build) & React 19
+*   **Styling & Motion**: Tailwind CSS v4, Geist / Geist Mono typography, `motion` (reduced-motion aware)
+*   **State Management and Utilities**: React Hooks, Recharts, Lucide Icons, Radix UI
 
 ### Backend
 *   **Framework**: FastAPI (Python 3.11+)
@@ -112,8 +114,12 @@ cd GoalForge-Ai
 ```
 
 ### 2. Running with Docker (Recommended)
-You can start the entire stack (Frontend, Backend, Database) with a single command:
+You can pull the prebuilt multi-stage images from Docker Hub (`1065925/goalforge-frontend` & `1065925/goalforge-backend`) or build locally:
 ```bash
+# Use published Docker Hub images
+docker compose pull && docker compose up -d
+
+# Or build from source
 docker compose up --build -d
 ```
 The frontend will be available at http://localhost:3000 and the backend API at http://localhost:8000. PostgreSQL is mapped to port 5433 on your host to avoid conflicts.

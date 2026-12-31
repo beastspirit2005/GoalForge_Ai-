@@ -10,11 +10,14 @@ from app.core.config import settings
 # Declared globally so they are easily accessible for test-suite sweeps.
 AI_REQUESTS = defaultdict(list)
 ADMIN_REQUESTS = defaultdict(list)
+AUTH_REQUESTS = defaultdict(list)
+REGISTER_REQUESTS = defaultdict(list)
+CONTACT_REQUESTS = defaultdict(list)
 
 
 class RateLimitMiddleware(BaseHTTPMiddleware):
     """
-    Protects high-computation AI endpoints and sensitive admin panels from API abuse.
+    Protects high-computation AI endpoints, registration, auth, and sensitive admin panels from API abuse.
     Implements a sliding window algorithm using Redis Sorted Sets with a graceful in-memory fallback.
     """
     def __init__(self, app):
@@ -76,6 +79,29 @@ class RateLimitMiddleware(BaseHTTPMiddleware):
             
         path = request.url.path
         
+        # 1b. Protect public /contact email forwarding -> Max 5 requests / 15 minutes
+        if path.rstrip("/") == "/contact" or path.rstrip("/") == "/api/contact":
+            is_limited = await self._is_rate_limited(
+                client_ip=client_ip,
+                limit=5,
+                window=900,
+                endpoint_type="contact",
+                fallback_registry=CONTACT_REQUESTS,
+            )
+            if is_limited:
+                headers = {"Retry-After": "900"}
+                origin = request.headers.get("origin")
+                if origin:
+                    headers["Access-Control-Allow-Origin"] = origin
+                    headers["Access-Control-Allow-Credentials"] = "true"
+                return JSONResponse(
+                    status_code=429,
+                    content={
+                        "detail": "Too many contact submissions. Please wait 15 minutes before sending another message."
+                    },
+                    headers=headers,
+                )
+
         # 1. Protect expensive AI Copilot chat endpoints -> Max 10 requests / minute
         if "/ai/copilot" in path or "/ai/chat" in path or "/ai/generate-plan" in path or "/ai/refine-goal" in path:
             is_limited = await self._is_rate_limited(
@@ -98,8 +124,54 @@ class RateLimitMiddleware(BaseHTTPMiddleware):
                     },
                     headers=headers,
                 )
+
+        # 2. Protect Registration endpoints -> Max 5 requests / minute
+        elif path == "/auth/register" or path.endswith("/auth/register"):
+            is_limited = await self._is_rate_limited(
+                client_ip=client_ip,
+                limit=5,
+                window=60,
+                endpoint_type="register",
+                fallback_registry=REGISTER_REQUESTS
+            )
+            if is_limited:
+                headers = {"Retry-After": "60"}
+                origin = request.headers.get("origin")
+                if origin:
+                    headers["Access-Control-Allow-Origin"] = origin
+                    headers["Access-Control-Allow-Credentials"] = "true"
+                return JSONResponse(
+                    status_code=429,
+                    content={
+                        "detail": "Too many registration attempts. Please wait a minute before trying again."
+                    },
+                    headers=headers,
+                )
+
+        # 3. Protect Authentication & OTP endpoints -> Max 15 requests / minute
+        elif any(p in path for p in ("/auth/login", "/auth/request-otp", "/auth/verify-otp")):
+            is_limited = await self._is_rate_limited(
+                client_ip=client_ip,
+                limit=15,
+                window=60,
+                endpoint_type="auth",
+                fallback_registry=AUTH_REQUESTS
+            )
+            if is_limited:
+                headers = {"Retry-After": "60"}
+                origin = request.headers.get("origin")
+                if origin:
+                    headers["Access-Control-Allow-Origin"] = origin
+                    headers["Access-Control-Allow-Credentials"] = "true"
+                return JSONResponse(
+                    status_code=429,
+                    content={
+                        "detail": "Too many authentication attempts. Please wait a minute before trying again."
+                    },
+                    headers=headers,
+                )
             
-        # 2. Protect Admin Console and CRUD operations -> Max 30 requests / minute
+        # 4. Protect Admin Console and CRUD operations -> Max 30 requests / minute
         elif path.startswith("/admin") or "/admin/" in path:
             is_limited = await self._is_rate_limited(
                 client_ip=client_ip,

@@ -5,24 +5,106 @@ from pydantic import BaseModel, ValidationError
 
 from app.core.config import settings
 
+
+class AlternativeCandidate(BaseModel):
+    user_id: int
+    name: str
+    fit_score: float
+    reason: str
+
+
+class MatchedSkill(BaseModel):
+    skill: str
+    proficiency: float
+
+
 class AutoAssignmentResponse(BaseModel):
     assigned_user_ids: List[int] | None = None
     assigned_user_id: int | None = None
     reason: str
+    matched_skills: List[MatchedSkill] | None = None
+    workload_score: float | None = None
+    alternatives: List[AlternativeCandidate] | None = None
+
 
 def fallback_auto_assign(task_data: dict, available_users: list[dict]) -> dict:
     if not available_users:
-        return {"assigned_user_ids": [], "assigned_user_id": None, "reason": "No users available for assignment."}
-    
-    # Pick top 2 users for fallback (plan spec)
-    top_users = available_users[:2]
-    top_ids = [u["id"] for u in top_users]
-    top_names = ", ".join(u["name"] for u in top_users)
+        return {
+            "assigned_user_ids": [],
+            "assigned_user_id": None,
+            "reason": "No users available for assignment.",
+            "matched_skills": [],
+            "workload_score": 0.0,
+            "alternatives": [],
+        }
+
+    # Extract required skills
+    req_skills_raw = task_data.get("required_skills") or ""
+    if isinstance(req_skills_raw, list):
+        req_skills = [s.strip().lower() for s in req_skills_raw if s and s.strip()]
+    else:
+        req_skills = [s.strip().lower() for s in req_skills_raw.split(",") if s.strip()]
+
+    # Score each candidate deterministically
+    candidates = []
+    for u in available_users:
+        u_skills = u.get("skills", [])
+        matched = []
+        user_skills_map = {}
+        for s in u_skills:
+            s_name = s.get("name", "").strip().lower()
+            s_prof = float(s.get("proficiency", 50))
+            user_skills_map[s_name] = s_prof
+
+        if req_skills:
+            for req in req_skills:
+                if req in user_skills_map:
+                    matched.append({"skill": req, "proficiency": user_skills_map[req]})
+            skill_overlap_ratio = len(matched) / len(req_skills)
+            avg_prof = sum(m["proficiency"] for m in matched) / len(matched) if matched else 0.0
+            fit_score = skill_overlap_ratio * 70.0 + (avg_prof / 100.0) * 30.0
+        else:
+            fit_score = 50.0
+
+        candidates.append({
+            "user": u,
+            "fit_score": round(fit_score, 1),
+            "matched": matched,
+        })
+
+    # Sort candidates by fit_score descending
+    candidates.sort(key=lambda c: c["fit_score"], reverse=True)
+
+    top_cand = candidates[0]
+    top_u = top_cand["user"]
+    top_matched = top_cand["matched"]
+    top_score = top_cand["fit_score"]
+
+    # Compute alternatives from remaining candidates
+    alt_list = []
+    for alt in candidates[1:3]:
+        alt_u = alt["user"]
+        alt_list.append({
+            "user_id": alt_u["id"],
+            "name": alt_u["name"],
+            "fit_score": alt["fit_score"],
+            "reason": f"Skill match fit score {alt['fit_score']:.1f}% ({len(alt['matched'])}/{len(req_skills) if req_skills else 1} skills)",
+        })
+
+    reason = (
+        f"Deterministic skill fit match: Selected {top_u['name']} with {top_score:.1f}% match "
+        f"({len(top_matched)}/{len(req_skills) if req_skills else 1} matching required skills)."
+    )
+
     return {
-        "assigned_user_ids": top_ids,
-        "assigned_user_id": top_ids[0],
-        "reason": f"Fallback assignment: Selected {top_names} as they were the top available candidates."
+        "assigned_user_ids": [top_u["id"]],
+        "assigned_user_id": top_u["id"],
+        "reason": reason,
+        "matched_skills": top_matched,
+        "workload_score": 0.8,
+        "alternatives": alt_list,
     }
+
 
 async def generate_auto_assignment(
     task_data: dict, 
@@ -44,7 +126,7 @@ async def generate_auto_assignment(
         return fallback_auto_assign(task_data, available_users)
         
     prompt = f"""
-    You are an AI Workforce Manager. Your job is to assign a specific task to the best employee based on their skills.
+    You are an AI Workforce Manager. Your job is to assign a specific task to the best employee based on their skills and explain the reasoning.
     
     Task Information:
     Title: {task_data.get('title')}
@@ -59,11 +141,17 @@ async def generate_auto_assignment(
         prompt += f"- ID: {u['id']}, Name: {u['name']}, Skills: {skills_str}\n"
         
     prompt += """
-    Based on the above, select the best employee IDs for the task (you may assign one or multiple people if the task requires it).
+    Based on the above, select the best employee ID(s) for the task and provide explainable alternatives.
     Return ONLY a valid JSON response in the following exact format:
     {
-      "assigned_user_ids": [123, 124],
-      "reason": "Explanation of why these users are the best fit."
+      "assigned_user_ids": [123],
+      "assigned_user_id": 123,
+      "reason": "Clear explanation of why this candidate is the best fit.",
+      "matched_skills": [{"skill": "Python", "proficiency": 80.0}],
+      "workload_score": 0.85,
+      "alternatives": [
+        {"user_id": 124, "name": "Jane Doe", "fit_score": 75.0, "reason": "Alternative fit reasoning"}
+      ]
     }
     """
     
@@ -113,9 +201,11 @@ async def generate_auto_assignment(
             return validated.model_dump()
 
     except Exception as e:
-        print(f"Error calling AI for auto assignment ({ai_provider}): {e}")
+        import logging
+        logger = logging.getLogger("goalforge")
+        logger.warning("Error calling AI for auto assignment (%s): %s", ai_provider, e)
         # Try fallback provider if Ollama fails
         if ai_provider == "ollama" and active_key:
-            print("Falling back to Gemini...")
+            logger.info("Falling back to Gemini for auto assignment...")
             return await generate_auto_assignment(task_data, available_users, api_key=active_key, ai_provider="gemini", ai_model="gemini-2.5-flash")
         return fallback_auto_assign(task_data, available_users)

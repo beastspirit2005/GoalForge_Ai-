@@ -7,6 +7,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.auth import get_current_user, require_role
+from app.core.security import encrypt_text
 from app.core.database import get_db
 from app.models.user import User
 from app.models.skill import Skill, UserSkill
@@ -41,10 +42,10 @@ async def upload_resume(
         api_key=x_gemini_key
     )
 
-    # Store extracted text
+    # Store extracted text encrypted with Fernet
     extracted_text = parsed.get("extracted_text", "")
     if extracted_text:
-        current_user.resume_text_encrypted = extracted_text.encode("utf-8")
+        current_user.resume_text_encrypted = encrypt_text(extracted_text)
 
     # Update experience years if found
     if parsed.get("experience_years") is not None:

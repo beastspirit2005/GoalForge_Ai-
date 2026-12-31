@@ -50,9 +50,11 @@ async def register_user(db: AsyncSession, data: RegisterRequest) -> User:
                     new_user_role=user.role,
                 )
             except Exception as mail_err:
-                print(f"Failed to send pending approval email to {sa.email}: {mail_err}")
+                import logging
+                logging.getLogger("goalforge").warning("Failed to send pending approval email to %s: %s", sa.email, mail_err)
     except Exception as err:
-        print(f"Failed to notify super admins of new registration: {err}")
+        import logging
+        logging.getLogger("goalforge").warning("Failed to notify super admins of new registration: %s", err)
 
     return user
 

@@ -2,13 +2,17 @@
 
 import { useEffect, useState } from "react"
 import { usePathname, useRouter } from "next/navigation"
+import { AnimatePresence, motion } from "motion/react"
 import Sidebar from "./Sidebar"
 import Navbar from "./Navbar"
+import ImpersonationBanner from "./ImpersonationBanner"
 import { useAuth } from "@/hooks/useAuth"
 import { logoutUser } from "@/services/auth.service"
 import { isRoleAllowed, roleHome } from "@/lib/mock-auth"
 import { X } from "lucide-react"
 import { AiBuddyChat } from "../copilot/AiBuddyChat"
+import { BrandLoader } from "@/components/loading/BrandLoader"
+import { EASE_CRISP, PageTransition } from "@/components/motion/primitives"
 
 export default function DashboardLayout({
   children,
@@ -21,9 +25,7 @@ export default function DashboardLayout({
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
 
   useEffect(() => {
-    if (!ready) {
-      return
-    }
+    if (!ready) return
 
     if (!user) {
       router.replace("/login")
@@ -35,12 +37,10 @@ export default function DashboardLayout({
     }
   }, [pathname, ready, router, user])
 
-  // Close mobile menu on route change
   useEffect(() => {
     setIsMobileMenuOpen(false)
   }, [pathname])
 
-  // Close mobile menu on window resize if it becomes desktop
   useEffect(() => {
     const handleResize = () => {
       if (window.innerWidth >= 1024) {
@@ -51,7 +51,7 @@ export default function DashboardLayout({
     return () => window.removeEventListener("resize", handleResize)
   }, [])
 
-  // Session Security: Idle & Absolute Timeout
+  // Session Security: Idle (30m) & Absolute (8h) Timeout
   useEffect(() => {
     if (!ready || !user) return
 
@@ -61,13 +61,15 @@ export default function DashboardLayout({
     const handleTimeout = async () => {
       try {
         await logoutUser()
-      } catch { }
+      } catch {
+        // ignore network errors during timeout sign-out
+      }
       router.replace("/login")
     }
 
     const resetIdleTimer = () => {
       clearTimeout(idleTimeout)
-      idleTimeout = setTimeout(handleTimeout, 30 * 60 * 1000) // 30 minutes
+      idleTimeout = setTimeout(handleTimeout, 30 * 60 * 1000)
     }
 
     const checkAbsoluteTimeout = () => {
@@ -75,7 +77,7 @@ export default function DashboardLayout({
       if (loginTime && Date.now() - parseInt(loginTime, 10) > 8 * 60 * 60 * 1000) {
         handleTimeout()
       } else {
-        absoluteTimeout = setTimeout(checkAbsoluteTimeout, 60 * 1000) // Check every minute
+        absoluteTimeout = setTimeout(checkAbsoluteTimeout, 60 * 1000)
       }
     }
 
@@ -93,58 +95,71 @@ export default function DashboardLayout({
   }, [ready, user, router])
 
   if (!ready || !user || !isRoleAllowed(pathname, user.role)) {
-    return (
-      <div className="grid min-h-screen place-items-center bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-white">
-        <div className="rounded-lg border border-slate-200 bg-white p-6 text-center shadow-2xl dark:border-white/10 dark:bg-white/10">
-          <div className="mx-auto h-10 w-10 animate-pulse rounded-md bg-sky-300" />
-          <p className="mt-4 text-sm text-slate-600 dark:text-slate-300">Checking session...</p>
-        </div>
-      </div>
-    )
+    return <BrandLoader label="Verifying session…" />
   }
 
   return (
-    <div className="relative flex min-h-screen bg-background text-foreground">
-      {/* Desktop Sidebar */}
+    <div className="flex min-h-screen bg-background text-foreground">
       <Sidebar />
 
-      {/* Mobile Sidebar Overlay */}
-      {isMobileMenuOpen && (
-        <div className="fixed inset-0 z-50 lg:hidden">
-          {/* Backdrop */}
-          <div 
-            className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm transition-opacity animate-in fade-in duration-200" 
-            onClick={() => setIsMobileMenuOpen(false)} 
-          />
-          
-          {/* Sliding Sidebar */}
-          <div className="fixed inset-y-0 left-0 flex w-72 bg-[oklch(0.11_0.02_270)] shadow-2xl animate-in slide-in-from-left duration-200">
-            <Sidebar isMobile onClose={() => setIsMobileMenuOpen(false)} />
-            <div className="absolute -right-12 top-4">
-              <button 
-                onClick={() => setIsMobileMenuOpen(false)} 
-                className="grid h-10 w-10 place-items-center rounded-full bg-white/10 text-white backdrop-blur-md hover:bg-white/20 transition-colors"
+      <AnimatePresence>
+        {isMobileMenuOpen && (
+          <div className="fixed inset-0 z-50 lg:hidden">
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.16 }}
+              className="fixed inset-0 bg-black/50 backdrop-blur-[2px]"
+              onClick={() => setIsMobileMenuOpen(false)}
+            />
+
+            <motion.div
+              initial={{ x: -248 }}
+              animate={{ x: 0 }}
+              exit={{ x: -248 }}
+              transition={{ duration: 0.22, ease: EASE_CRISP }}
+              className="fixed inset-y-0 left-0 flex w-60 bg-sidebar shadow-xl"
+            >
+              <Sidebar isMobile onClose={() => setIsMobileMenuOpen(false)} />
+              <button
+                type="button"
+                onClick={() => setIsMobileMenuOpen(false)}
+                className="absolute -right-11 top-3 grid h-9 w-9 place-items-center rounded-md border border-border bg-card text-foreground shadow-sm"
                 aria-label="Close menu"
               >
-                <X className="h-5 w-5" />
+                <X className="h-4 w-4" />
               </button>
-            </div>
+            </motion.div>
           </div>
-        </div>
-      )}
+        )}
+      </AnimatePresence>
 
-      <div className="min-w-0 flex-1">
-        <Navbar 
+      <div className="flex min-w-0 flex-1 flex-col">
+        <ImpersonationBanner />
+        <Navbar
           user={{
             name: user.name,
-            role: ("role" in user ? user.role : "employee") as "employee" | "manager" | "admin",
-            avatar: ('avatar' in user && typeof (user as any).avatar === 'string') ? (user as any).avatar : undefined,
-            profile_picture_url: ('profile_picture_url' in user && user.profile_picture_url) ? user.profile_picture_url : undefined,
-          }} 
+            role: ("role" in user ? user.role : "employee") as
+              | "employee"
+              | "manager"
+              | "admin"
+              | "super_admin",
+            avatar:
+              "avatar" in user && typeof (user as any).avatar === "string"
+                ? (user as any).avatar
+                : undefined,
+            profile_picture_url:
+              "profile_picture_url" in user && user.profile_picture_url
+                ? user.profile_picture_url
+                : undefined,
+          }}
           onOpenMobileMenu={() => setIsMobileMenuOpen(true)}
         />
 
-        <main className="p-4 sm:p-6 lg:p-8">{children}</main>
+        <main className="mx-auto w-full max-w-[1440px] flex-1 px-4 py-6 sm:px-6 lg:px-8">
+          <PageTransition key={pathname}>{children}</PageTransition>
+        </main>
         <AiBuddyChat />
       </div>
     </div>

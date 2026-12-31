@@ -5,7 +5,7 @@ import os
 from dotenv import load_dotenv
 
 # Force override OS environment variables with .env values
-load_dotenv(Path(__file__).resolve().parents[2] / ".env", override=True)
+load_dotenv(Path(__file__).resolve().parents[2] / ".env", override=False)
 
 import sys
 backend_dir = Path(__file__).resolve().parents[1]
@@ -41,11 +41,17 @@ from app.routes.talent_search_routes import router as talent_router
 from app.routes.dependency_routes import router as dependency_router
 from app.routes.skill_intelligence_routes import router as skill_intelligence_router
 from app.routes.hierarchy_routes import router as hierarchy_router
+from app.routes.strategic_objective_routes import router as strategic_objective_router
+from app.routes.notification_routes import router as notification_router
+from app.routes.cycle_routes import router as cycle_router
+from app.routes.search_routes import router as search_router
+from app.routes.contact_routes import router as contact_router
 
 
 from app.middleware.trace import TraceMiddleware
 from app.middleware.metrics import MetricsMiddleware
 from app.middleware.rate_limit import RateLimitMiddleware
+from app.middleware.tenant import TenantMiddleware
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -57,7 +63,8 @@ async def lifespan(app: FastAPI):
         if app.state.env not in ["production", "preview"]:
             await create_tables()
     except Exception as e:
-        print(f"Skipping create_tables: {e}")
+        import logging
+        logging.getLogger("goalforge").warning("Skipping create_tables: %s", e)
     yield
 
 
@@ -73,6 +80,7 @@ app = FastAPI(
 app.add_middleware(RateLimitMiddleware)
 app.add_middleware(MetricsMiddleware)
 app.add_middleware(TraceMiddleware)
+app.add_middleware(TenantMiddleware)
 
 # Strip /api prefix when routed through Vercel's proxy
 @app.middleware("http")
@@ -214,3 +222,8 @@ app.include_router(talent_router)
 app.include_router(dependency_router)
 app.include_router(skill_intelligence_router)
 app.include_router(hierarchy_router)
+app.include_router(strategic_objective_router)
+app.include_router(notification_router)
+app.include_router(cycle_router)
+app.include_router(search_router)
+app.include_router(contact_router)

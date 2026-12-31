@@ -3,10 +3,13 @@
 import { useState } from "react"
 import { useRouter } from "next/navigation"
 import Link from "next/link"
+import { motion } from "motion/react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { useAuth } from "@/hooks/useAuth"
 import BrandLogo from "@/components/layout/BrandLogo"
+import { ThemeToggle } from "@/components/ui/ThemeToggle"
+import { EASE_CRISP, SharedTabIndicator } from "@/components/motion/primitives"
 
 export default function LoginPage() {
   const router = useRouter()
@@ -21,181 +24,300 @@ export default function LoginPage() {
   const [error, setError] = useState("")
   const [successMsg, setSuccessMsg] = useState("")
 
-  const handleApiLogin = async () => {
+  const handleApiLogin = async (e?: React.FormEvent) => {
+    e?.preventDefault()
+    if (!email || !password) return
     setLoading(true)
     setError("")
     try {
       const path = await loginWithApi(email, password)
       router.push(path)
-    } catch (err: any) {
-      if (err?.message?.includes("pending admin approval")) {
-        setError(err.message)
-      } else {
-        setError(err instanceof Error ? err.message : "Sign-in failed. Please check your email and password.")
-      }
+    } catch (err: unknown) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : "Sign-in failed. Please check your email and password."
+      )
     } finally {
       setLoading(false)
     }
   }
 
-  const handleRequestOtp = async () => {
+  const handleRequestOtp = async (e?: React.FormEvent) => {
+    e?.preventDefault()
+    if (!otpEmail) return
     setLoading(true)
     setError("")
     setSuccessMsg("")
     try {
       const res = await requestOtpCode(otpEmail)
-      setSuccessMsg(res?.message || "OTP sent to your email! Check your inbox.")
+      setSuccessMsg(res?.message || "One-time code sent. Check your inbox.")
       setAuthMode("OTP_CODE")
-    } catch (err: any) {
-      setError(err?.message || "Failed to send OTP.")
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : "Failed to send OTP.")
     } finally {
       setLoading(false)
     }
   }
 
-  const handleVerifyOtp = async () => {
+  const handleVerifyOtp = async (e?: React.FormEvent) => {
+    e?.preventDefault()
+    if (otpCode.length < 6) return
     setLoading(true)
     setError("")
     try {
       const path = await loginWithOtp(otpEmail, otpCode)
       router.push(path)
-    } catch (err: any) {
-      if (err?.message?.includes("pending admin approval")) {
-        setError(err.message)
-      } else {
-        setError(err instanceof Error ? err.message : "OTP verification failed.")
-      }
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : "OTP verification failed.")
     } finally {
       setLoading(false)
     }
   }
 
+  const isOtpTab = authMode === "OTP_EMAIL" || authMode === "OTP_CODE"
+
   return (
-    <div className="relative grid min-h-screen place-items-center overflow-hidden p-6 bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 selection:bg-indigo-500/10 selection:text-indigo-900 transition-colors duration-300">
-      {/* Background orbs */}
-      <div className="pointer-events-none absolute -left-32 top-0 h-96 w-96 rounded-full bg-indigo-500/5 dark:bg-indigo-500/10 blur-[120px]" />
-      <div className="pointer-events-none absolute bottom-0 right-0 h-80 w-80 rounded-full bg-violet-500/5 dark:bg-violet-500/10 blur-[100px]" />
-
-      <div className="relative z-10 w-full max-w-md overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-xl shadow-slate-100 dark:shadow-none">
-        <div className="flex flex-col justify-center border-slate-100 dark:border-slate-800/80 bg-slate-50/50 dark:bg-slate-900/40 p-8 lg:p-10">
-          <Link href="/" className="group transition-opacity hover:opacity-90">
-            <BrandLogo size="lg" />
+    <div className="grid min-h-screen bg-background text-foreground lg:grid-cols-2">
+      {/* Left auth column */}
+      <div className="flex flex-col justify-between p-6 sm:p-10">
+        <div className="flex items-center justify-between">
+          <Link href="/" className="transition-opacity hover:opacity-85">
+            <BrandLogo size="sm" hideSubtitle />
           </Link>
-          <h1 className="mt-6 text-2xl font-extrabold leading-tight tracking-tight text-slate-900 dark:text-white">
-            Sign in to your workspace
-          </h1>
-          <p className="mt-2 text-[13px] leading-6 text-slate-500 dark:text-slate-400 font-medium">
-            AI-powered performance intelligence for teams.
-          </p>
+          <ThemeToggle />
+        </div>
 
-          <div className="mt-8 space-y-4">
+        <motion.div
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.3, ease: EASE_CRISP }}
+          className="mx-auto w-full max-w-sm py-10"
+        >
+          <div className="space-y-1.5">
+            <h1 className="text-2xl font-semibold tracking-tight text-foreground">
+              Sign in to GoalForge
+            </h1>
+            <p className="text-sm text-muted-foreground">
+              Continue to your goals, team reviews, and AI workspace.
+            </p>
+          </div>
+
+          {/* Shared-element auth mode switch */}
+          <div className="mt-6 grid grid-cols-2 rounded-lg border border-border bg-muted/50 p-1">
+            <button
+              type="button"
+              onClick={() => {
+                setAuthMode("PASSWORD")
+                setError("")
+              }}
+              className="relative rounded-md py-1.5 text-xs font-medium transition-colors"
+            >
+              {!isOtpTab && (
+                <SharedTabIndicator
+                  layoutId="login-mode-pill"
+                  className="absolute inset-0 rounded-md border border-border bg-card shadow-xs"
+                />
+              )}
+              <span className={!isOtpTab ? "relative z-10 text-foreground" : "relative z-10 text-muted-foreground"}>
+                Password
+              </span>
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setAuthMode("OTP_EMAIL")
+                setError("")
+              }}
+              className="relative rounded-md py-1.5 text-xs font-medium transition-colors"
+            >
+              {isOtpTab && (
+                <SharedTabIndicator
+                  layoutId="login-mode-pill"
+                  className="absolute inset-0 rounded-md border border-border bg-card shadow-xs"
+                />
+              )}
+              <span className={isOtpTab ? "relative z-10 text-foreground" : "relative z-10 text-muted-foreground"}>
+                Email OTP
+              </span>
+            </button>
+          </div>
+
+          <div className="mt-6">
             {authMode === "PASSWORD" && (
-              <>
+              <form onSubmit={handleApiLogin} className="space-y-4">
                 <div className="space-y-1.5">
-                  <label className="text-[13px] font-semibold text-slate-700 dark:text-slate-300">Email Address</label>
+                  <label htmlFor="login-email" className="text-xs font-medium text-foreground">
+                    Email address
+                  </label>
                   <Input
-                    className="h-11 rounded-lg border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 text-[14px] text-slate-800 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-600 focus-visible:ring-indigo-500/20 focus-visible:border-indigo-500 focus-visible:ring-2"
+                    id="login-email"
+                    type="email"
+                    autoComplete="email"
+                    className="h-10 text-sm"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    placeholder="Email address"
+                    placeholder="name@company.com"
                   />
                 </div>
                 <div className="space-y-1.5">
-                  <label className="text-[13px] font-semibold text-slate-700 dark:text-slate-300">Password</label>
+                  <label htmlFor="login-password" className="text-xs font-medium text-foreground">
+                    Password
+                  </label>
                   <Input
-                    className="h-11 rounded-lg border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 text-[14px] text-slate-800 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-600 focus-visible:ring-indigo-500/20 focus-visible:border-indigo-500 focus-visible:ring-2"
+                    id="login-password"
+                    type="password"
+                    autoComplete="current-password"
+                    className="h-10 text-sm"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    placeholder="Password"
-                    type="password"
+                    placeholder="••••••••"
                   />
                 </div>
-                {error && <p className="text-[13px] text-rose-600 font-medium">{error}</p>}
+                {error && (
+                  <p className="rounded-md border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-xs font-medium text-rose-600 dark:text-rose-400">
+                    {error}
+                  </p>
+                )}
                 <Button
-                  className="h-11 w-full rounded-lg bg-indigo-600 hover:bg-indigo-500 text-[14px] font-semibold text-white shadow-md shadow-indigo-600/10 transition-all mt-2"
-                  onClick={handleApiLogin}
+                  type="submit"
+                  className="h-10 w-full text-sm font-medium"
                   disabled={loading || !email || !password}
                 >
-                  {loading ? "Signing in..." : "Sign in"}
+                  {loading ? "Signing in…" : "Sign in"}
                 </Button>
-                <Button
-                  variant="link"
-                  className="h-10 w-full text-[13px] text-slate-400 hover:text-slate-600 font-semibold mt-1"
-                  onClick={() => { setAuthMode("OTP_EMAIL"); setError("") }}
-                >
-                  Login via Email OTP instead
-                </Button>
-              </>
+              </form>
             )}
 
             {authMode === "OTP_EMAIL" && (
-              <>
-                <p className="text-[13px] text-slate-500 dark:text-slate-400 font-medium">Enter your registered email to receive a one-time login code.</p>
-                <Input
-                  className="h-11 rounded-lg border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 text-[14px] text-slate-800 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-600 focus-visible:ring-indigo-500/20 focus-visible:border-indigo-500 focus-visible:ring-2"
-                  value={otpEmail}
-                  onChange={(e) => setOtpEmail(e.target.value)}
-                  placeholder="your@email.com"
-                  type="email"
-                />
-                {error && <p className="text-[13px] text-rose-600 font-medium">{error}</p>}
+              <form onSubmit={handleRequestOtp} className="space-y-4">
+                <p className="text-xs leading-relaxed text-muted-foreground">
+                  Enter your registered email address to receive a 6-digit one-time sign-in code.
+                </p>
+                <div className="space-y-1.5">
+                  <label htmlFor="otp-email" className="text-xs font-medium text-foreground">
+                    Email address
+                  </label>
+                  <Input
+                    id="otp-email"
+                    type="email"
+                    className="h-10 text-sm"
+                    value={otpEmail}
+                    onChange={(e) => setOtpEmail(e.target.value)}
+                    placeholder="name@company.com"
+                  />
+                </div>
+                {error && (
+                  <p className="rounded-md border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-xs font-medium text-rose-600 dark:text-rose-400">
+                    {error}
+                  </p>
+                )}
                 <Button
-                  className="h-11 w-full rounded-lg bg-indigo-600 hover:bg-indigo-500 text-[14px] font-semibold text-white shadow-md shadow-indigo-600/10 transition-all mt-2"
-                  onClick={handleRequestOtp}
+                  type="submit"
+                  className="h-10 w-full text-sm font-medium"
                   disabled={loading || !otpEmail}
                 >
-                  {loading ? "Sending..." : "Send OTP"}
+                  {loading ? "Sending code…" : "Send one-time code"}
                 </Button>
-                <Button
-                  variant="link"
-                  className="h-10 w-full text-[13px] text-slate-400 hover:text-slate-600 font-semibold mt-1"
-                  onClick={() => { setAuthMode("PASSWORD"); setError("") }}
-                >
-                  Back to password login
-                </Button>
-              </>
+              </form>
             )}
 
             {authMode === "OTP_CODE" && (
-              <>
-                <p className="text-[13px] text-emerald-600 font-semibold">{successMsg}</p>
-                <Input
-                  className="h-12 rounded-lg border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 text-center text-xl tracking-[0.4em] text-slate-800 dark:text-white focus-visible:ring-indigo-500/20 focus-visible:border-indigo-500 focus-visible:ring-2"
-                  value={otpCode}
-                  onChange={(e) => setOtpCode(e.target.value)}
-                  placeholder="------"
-                  maxLength={6}
-                />
-                {error && <p className="text-[13px] text-rose-600 font-medium">{error}</p>}
+              <form onSubmit={handleVerifyOtp} className="space-y-4">
+                {successMsg && (
+                  <p className="rounded-md border border-emerald-500/30 bg-emerald-500/10 px-3 py-2 text-xs font-medium text-emerald-700 dark:text-emerald-400">
+                    {successMsg}
+                  </p>
+                )}
+                <div className="space-y-1.5">
+                  <label htmlFor="otp-code" className="text-xs font-medium text-foreground">
+                    6-digit code
+                  </label>
+                  <Input
+                    id="otp-code"
+                    className="h-11 text-center font-mono text-lg tracking-[0.4em]"
+                    value={otpCode}
+                    onChange={(e) => setOtpCode(e.target.value)}
+                    placeholder="000000"
+                    maxLength={6}
+                  />
+                </div>
+                {error && (
+                  <p className="rounded-md border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-xs font-medium text-rose-600 dark:text-rose-400">
+                    {error}
+                  </p>
+                )}
                 <Button
-                  className="h-11 w-full rounded-lg bg-indigo-600 hover:bg-indigo-500 text-[14px] font-semibold text-white shadow-md shadow-indigo-600/10 transition-all mt-2"
-                  onClick={handleVerifyOtp}
+                  type="submit"
+                  className="h-10 w-full text-sm font-medium"
                   disabled={loading || otpCode.length < 6}
                 >
-                  {loading ? "Verifying..." : "Verify & Login"}
+                  {loading ? "Verifying…" : "Verify & sign in"}
                 </Button>
-                <Button
-                  variant="link"
-                  className="h-10 w-full text-[13px] text-slate-400 hover:text-slate-600 font-semibold mt-1"
-                  onClick={() => { setAuthMode("OTP_EMAIL"); setOtpCode(""); setError(""); setSuccessMsg("") }}
+                <button
+                  type="button"
+                  onClick={() => {
+                    setAuthMode("OTP_EMAIL")
+                    setOtpCode("")
+                    setError("")
+                    setSuccessMsg("")
+                  }}
+                  className="w-full text-center text-xs font-medium text-muted-foreground hover:text-foreground"
                 >
-                  Resend OTP
-                </Button>
-              </>
+                  Send a new code
+                </button>
+              </form>
             )}
           </div>
-          
-          <div className="mt-8 pt-6 border-t border-slate-200 dark:border-slate-800 text-center">
-            <p className="text-[13px] text-slate-500 dark:text-slate-400 font-medium mb-6">
-              Don&apos;t have an account?{" "}
-              <Link href="/signup" className="text-indigo-600 dark:text-indigo-400 font-semibold hover:underline">
-                Sign up
-              </Link>
-            </p>
-            
 
+          <p className="mt-8 text-center text-xs text-muted-foreground">
+            Don&apos;t have an account?{" "}
+            <Link href="/signup" className="font-medium text-foreground underline-offset-4 hover:underline">
+              Create account
+            </Link>
+          </p>
+        </motion.div>
+
+        <p className="text-[11px] text-muted-foreground">
+          Secured with httpOnly cookies, RBAC, and HMAC audit trails.
+        </p>
+      </div>
+
+      {/* Right editorial panel */}
+      <div className="hidden flex-col justify-between border-l border-border bg-muted/40 p-10 lg:flex">
+        <div className="text-xs font-medium uppercase tracking-[0.12em] text-muted-foreground">
+          People · Plans · Progress
+        </div>
+
+        <div className="mx-auto w-full max-w-md space-y-6">
+          <div className="surface-card space-y-4 p-6">
+            <div className="flex items-center justify-between text-xs text-muted-foreground">
+              <span className="font-mono">Q4 Execution Snapshot</span>
+              <span className="font-medium text-emerald-600 dark:text-emerald-400">On Track</span>
+            </div>
+            <p className="text-base font-medium leading-snug text-foreground">
+              Keep every department target connected to weekly milestones, clear owners, and early risk signals.
+            </p>
+            <div className="grid grid-cols-3 gap-4 border-t border-border pt-4">
+              <div>
+                <p className="font-mono text-lg font-semibold text-foreground tabular">4</p>
+                <p className="text-[11px] text-muted-foreground">Role workspaces</p>
+              </div>
+              <div>
+                <p className="font-mono text-lg font-semibold text-foreground tabular">2</p>
+                <p className="text-[11px] text-muted-foreground">AI engines</p>
+              </div>
+              <div>
+                <p className="font-mono text-lg font-semibold text-foreground tabular">3.1K+</p>
+                <p className="text-[11px] text-muted-foreground">Docker pulls</p>
+              </div>
+            </div>
           </div>
         </div>
+
+        <p className="text-xs text-muted-foreground">
+          Run cloud Gemini or private local Ollama from the same interface.
+        </p>
       </div>
     </div>
   )

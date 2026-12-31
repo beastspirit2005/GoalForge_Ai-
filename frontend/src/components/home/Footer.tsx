@@ -1,5 +1,6 @@
 "use client"
 
+import Link from "next/link"
 import { Sparkle, Bot, Cpu, Shield, ShieldCheck } from "lucide-react"
 
 export default function Footer() {
@@ -28,6 +29,16 @@ export default function Footer() {
           <Shield className="h-3 w-3 text-amber-500" />
           Fallback Engine
         </span>
+      </div>
+
+      {/* Quiet navigation links */}
+      <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-[10.5px] font-semibold text-slate-500 dark:text-slate-400">
+        <Link href="/about" className="hover:text-slate-900 dark:hover:text-white transition-colors">About</Link>
+        <Link href="/support" className="hover:text-slate-900 dark:hover:text-white transition-colors">Support & FAQ</Link>
+        <Link href="/security" className="hover:text-slate-900 dark:hover:text-white transition-colors">Security</Link>
+        <Link href="/contact" className="hover:text-slate-900 dark:hover:text-white transition-colors">Contact</Link>
+        <Link href="/privacy" className="hover:text-slate-900 dark:hover:text-white transition-colors">Privacy</Link>
+        <Link href="/terms" className="hover:text-slate-900 dark:hover:text-white transition-colors">Terms</Link>
       </div>
 
       {/* Bottom copyright details */}

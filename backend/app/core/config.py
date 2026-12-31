@@ -32,7 +32,9 @@ class Settings(BaseSettings):
     SECRET_KEY: str = "goalforge-super-secret-change-in-production"
     JWT_SECRET_KEY: str = ""
     AUDIT_HMAC_KEY: str = ""
+    ENCRYPTION_KEY: str = ""
     METRICS_TOKEN: str = ""
+    COOKIE_SECURE: bool | None = None
     ALGORITHM: str = "HS256"
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 60 * 24  # 24 hours
 
@@ -57,6 +59,7 @@ class Settings(BaseSettings):
     SMTP_PASSWORD: str = ""
     SMTP_FROM_EMAIL: str = ""
     SMTP_FROM_NAME: str = "GoalForge AI"
+    CONTACT_EMAIL: str = ""
 
     model_config = SettingsConfigDict(
         env_file=(ROOT_DIR / ".env", BACKEND_DIR / ".env"),
@@ -113,6 +116,18 @@ class Settings(BaseSettings):
             raise ValueError("DEMO_MODE=True is not permitted in production (DEBUG=False).")
             
         return self
+
+    @property
+    def contact_recipient_email(self) -> str:
+        """Destination inbox for public /contact submissions (kept out of client code)."""
+        return (self.CONTACT_EMAIL or self.SMTP_FROM_EMAIL or self.SMTP_USER).strip()
+
+    @property
+    def cookie_secure(self) -> bool:
+        """Explicit COOKIE_SECURE wins; defaults to True in prod and False only when DEBUG=True."""
+        if self.COOKIE_SECURE is not None:
+            return self.COOKIE_SECURE
+        return not self.DEBUG
 
     @property
     def cors_origin_list(self) -> list[str]:

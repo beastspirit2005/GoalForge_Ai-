@@ -31,6 +31,23 @@ from app.services.milestone_service import (
 )
 from app.services.ai_service import generate_and_store_plan
 from datetime import datetime
+from sqlalchemy import select
+
+
+async def _verify_goal_access(db: AsyncSession, goal, current_user: User, write: bool = False):
+    """Enforce ownership and reporting hierarchy access control on goals."""
+    if current_user.role in ("admin", "super_admin"):
+        return
+    if goal.user_id == current_user.id:
+        return
+    if current_user.role == "manager":
+        owner_res = await db.execute(select(User).where(User.id == goal.user_id))
+        owner = owner_res.scalar_one_or_none()
+        if owner and owner.manager_id == current_user.id:
+            return
+    action = "modify" if write else "view"
+    raise HTTPException(status_code=403, detail=f"Not authorized to {action} this goal")
+
 
 router = APIRouter(prefix="/goals", tags=["Goals"])
 
@@ -164,6 +181,7 @@ async def get_goal(
     goal = await get_goal_by_id(db, goal_id)
     if not goal:
         raise HTTPException(status_code=404, detail="Goal not found")
+    await _verify_goal_access(db, goal, current_user, write=False)
     return _goal_to_response(goal)
 
 
@@ -177,8 +195,9 @@ async def update(
     goal = await get_goal_by_id(db, goal_id)
     if not goal:
         raise HTTPException(status_code=404, detail="Goal not found")
-    if goal.user_id != current_user.id and current_user.role not in ("manager", "admin"):
-        raise HTTPException(status_code=403, detail="Not authorized")
+    await _verify_goal_access(db, goal, current_user, write=False)
+
+
     if goal.status == "locked":
         raise HTTPException(status_code=400, detail="Goal is locked")
 
@@ -203,6 +222,7 @@ async def update(
         )
     # Eagerly load relationships to avoid lazy loading issues
     goal = await get_goal_by_id(db, goal.id)
+    await _verify_goal_access(db, goal, current_user, write=False)
     return _goal_to_response(goal)
 
 
@@ -215,8 +235,9 @@ async def delete(
     goal = await get_goal_by_id(db, goal_id)
     if not goal:
         raise HTTPException(status_code=404, detail="Goal not found")
-    if goal.user_id != current_user.id and current_user.role != "admin":
-        raise HTTPException(status_code=403, detail="Not authorized")
+    if goal.user_id != current_user.id and current_user.role not in ("admin", "super_admin"):
+        raise HTTPException(status_code=403, detail="Not authorized to delete this goal")
+
     await log_action(db, user_id=current_user.id, action="goal_deleted", entity_type="goal", entity_id=goal.id)
     await delete_goal(db, goal)
 
@@ -234,6 +255,7 @@ async def submit(
     await log_action(db, user_id=current_user.id, action="goal_submitted", entity_type="goal", entity_id=goal.id)
     # Eagerly load relationships to avoid lazy loading issues
     goal = await get_goal_by_id(db, goal.id)
+    await _verify_goal_access(db, goal, current_user, write=False)
     return _goal_to_response(goal)
 
 
@@ -249,6 +271,7 @@ async def generate_plan(
     goal = await get_goal_by_id(db, goal_id)
     if not goal:
         raise HTTPException(status_code=404, detail="Goal not found")
+    await _verify_goal_access(db, goal, current_user, write=False)
     # Body params take precedence over query params
     resolved_provider = (body.ai_provider if body else None) or ai_provider or current_user.preferred_ai_provider
     resolved_model = (body.ai_model if body else None) or ai_model or current_user.preferred_ai_model
@@ -272,8 +295,9 @@ async def list_milestones(
     goal = await get_goal_by_id(db, goal_id)
     if not goal:
         raise HTTPException(status_code=404, detail="Goal not found")
-    if goal.user_id != current_user.id and current_user.role not in ("manager", "admin"):
-        raise HTTPException(status_code=403, detail="Not authorized")
+    await _verify_goal_access(db, goal, current_user, write=False)
+
+
         
     milestones = await get_goal_milestones(db, goal_id)
     return [

@@ -2,10 +2,12 @@ import hashlib
 import json
 import time
 import os
+from pathlib import Path
 from typing import Any
 
-# Path for the mock blockchain
-CHAIN_DATA_FILE = "mock_blockchain.json"
+# Store mock blockchain data inside an ignored runtime directory instead of CWD
+_DEFAULT_CHAIN_PATH = Path(__file__).resolve().parents[2] / "data" / "mock_blockchain.json"
+CHAIN_DATA_FILE = os.getenv("BLOCKCHAIN_DATA_FILE", str(_DEFAULT_CHAIN_PATH))
 
 class MockBlockchain:
     def __init__(self):
@@ -15,18 +17,24 @@ class MockBlockchain:
 
     def _load_chain(self):
         if os.path.exists(CHAIN_DATA_FILE):
-            with open(CHAIN_DATA_FILE, "r") as f:
-                try:
+            try:
+                with open(CHAIN_DATA_FILE, "r") as f:
                     data = json.load(f)
                     self.chain = data.get("chain", [])
-                except json.JSONDecodeError:
-                    self._create_genesis_block()
+            except (json.JSONDecodeError, OSError):
+                self._create_genesis_block()
         else:
             self._create_genesis_block()
 
     def _save_chain(self):
-        with open(CHAIN_DATA_FILE, "w") as f:
-            json.dump({"chain": self.chain}, f, indent=4)
+        try:
+            parent = os.path.dirname(CHAIN_DATA_FILE)
+            if parent:
+                os.makedirs(parent, exist_ok=True)
+            with open(CHAIN_DATA_FILE, "w") as f:
+                json.dump({"chain": self.chain}, f, indent=4)
+        except OSError:
+            pass
 
     def _create_genesis_block(self):
         if not self.chain:
