@@ -73,7 +73,12 @@ async def test_audit_log_tamper_detection():
         with pytest.raises(Exception) as excinfo:
             await db.flush()
         print(f"UPDATE EXCEPTION: {type(excinfo.value)} - {str(excinfo.value)}")
-        assert "Audit logs cannot be updated" in str(excinfo.value) or "Audit logs are immutable" in str(excinfo.value) or "MissingGreenlet" in str(type(excinfo.value))
+        assert (
+            "Audit logs cannot be updated" in str(excinfo.value)
+            or "Audit logs are immutable" in str(excinfo.value)
+            or "MissingGreenlet" in str(type(excinfo.value))
+            or "MissingGreenlet" in str(excinfo.value)
+        )
         await db.rollback()
 
         # 2. Verify DELETE is blocked
@@ -82,5 +87,10 @@ async def test_audit_log_tamper_detection():
             await db.execute(delete(AuditLog).where(AuditLog.id == log.id))
             await db.flush()
         print(f"DELETE EXCEPTION: {type(excinfo.value)} - {str(excinfo.value)}")
-        assert "Audit logs cannot be deleted" in str(excinfo.value) or "Audit logs are immutable" in str(excinfo.value) or "MissingGreenlet" in str(type(excinfo.value))
+        assert (
+            "Audit logs cannot be deleted" in str(excinfo.value)
+            or "Audit logs are immutable" in str(excinfo.value)
+            or "MissingGreenlet" in str(type(excinfo.value))
+            or "MissingGreenlet" in str(excinfo.value)
+        )
         await db.rollback()
