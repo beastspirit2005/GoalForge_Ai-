@@ -1,14 +1,16 @@
 # GoalForge AI
 
 <p align="center">
-  <strong>The AI-Powered Workforce Intelligence &<br>Performance Management Platform</strong>
+  <strong>AI-Powered OKRs, Alignment Cascades &amp;<br>Workforce Performance Intelligence — v3.1</strong>
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Next.js-16-black?style=for-the-badge&logo=next.js" alt="Next.js" />
-  <img src="https://img.shields.io/badge/React-19-61DAFB?style=for-the-badge&logo=react&logoColor=000" alt="React" />
+  <img src="https://img.shields.io/badge/Version-3.1-4F46E5?style=for-the-badge" alt="Version 3.1" />
+  <img src="https://img.shields.io/badge/License-MIT-green?style=for-the-badge" alt="MIT License" />
+  <img src="https://img.shields.io/badge/Next.js-16-black?style=for-the-badge&logo=next.js" alt="Next.js 16" />
+  <img src="https://img.shields.io/badge/React-19-61DAFB?style=for-the-badge&logo=react&logoColor=000" alt="React 19" />
   <img src="https://img.shields.io/badge/FastAPI-0.115+-009688?style=for-the-badge&logo=fastapi" alt="FastAPI" />
-  <img src="https://img.shields.io/badge/PostgreSQL-16-4169E1?style=for-the-badge&logo=postgresql" alt="PostgreSQL" />
+  <img src="https://img.shields.io/badge/PostgreSQL-16-4169E1?style=for-the-badge&logo=postgresql" alt="PostgreSQL 16" />
   <img src="https://img.shields.io/badge/Ollama-Local%20AI-orange?style=for-the-badge&logo=ollama" alt="Ollama" />
   <img src="https://img.shields.io/docker/pulls/1065925/goalforge-frontend?style=for-the-badge&logo=docker&label=Frontend%20Pulls" alt="Docker Hub Frontend Pulls" />
   <img src="https://img.shields.io/docker/pulls/1065925/goalforge-backend?style=for-the-badge&logo=docker&label=Backend%20Pulls" alt="Docker Hub Backend Pulls" />
@@ -18,94 +20,106 @@
 
 ## Overview
 
-GoalForge AI is an advanced, highly scalable OKR (Objectives and Key Results) and Performance Management platform. Built for modern teams, it enables employees to set ambitious goals, managers to oversee progress, and administrators to gain system-wide insights.
+GoalForge AI is an open-source OKR (Objectives and Key Results) and workforce performance intelligence platform. Teams align corporate objectives to department targets, tasks, and individual goals while proactively detecting burnout and delivery risks.
 
-What sets GoalForge AI apart is its Dual-Engine Hybrid AI System. You can leverage Google Gemini for cloud-based reasoning, or run locally via Ollama for absolute privacy and zero-cost inference. Combined with our intelligent burnout and goal prediction heuristics, GoalForge AI acts as a proactive coach for your entire organization.
+Its **Dual-Engine Hybrid AI System** lets you run **Google Gemini** (cloud or personal BYOK) for fast reasoning, or route directly to **local Ollama** for zero-egress privacy.
+
+---
+
+## What's New in v3.0 / v3.1
+
+### Complete Core APIs & Live Workspace Experience (v3.0)
+*   **DB-Backed Notifications API + Live Bell:** Owner-scoped `GET /notifications`, `PATCH /notifications/{id}/read` (IDOR-protected), and `POST /notifications/read-all` wired directly to the navbar bell with 60s serverless-safe polling.
+*   **Quarterly Goal Cycles CRUD:** Full `/cycles` lifecycle API (`create`, `update`, `activate`, `close`, `/active`) enforcing a single active cycle with live goal-count and completion rollups inside `/admin/cycles` and the navbar cycle pill.
+*   **Role-Scoped Global `⌘K` Search:** `GET /search?q=...` inside the command palette searching `goals`, `tasks`, `targets`, `strategic_objectives`, and `users` while strictly enforcing RBAC visibility.
+
+### Visual Alignment & Dependency Intelligence (v3.1)
+*   **Strategic Objectives & Alignment Tree (`/admin/objectives`):** Interactive collapsible **Objective → Target → Task → Goal** rollup tree with live progress bars, KPI strip, create/delete modals, and target linking.
+*   **Task Dependency DAG & Slip-Impact Simulator (`/manager/dependencies`):** Blocked-task alerts, cycle-safe dependency link management (backend DFS cycle prevention), and click-to-simulate downstream slip impact (`+Nd` estimated delay).
+
+### Public Pages, Contact Forwarding & SEO
+*   Custom `404`, `error`, and `global-error` boundaries, plus `/about`, `/support` (searchable FAQ accordion), `/security`, `/privacy`, `/terms`, `robots.txt`, and `sitemap.xml`.
+*   Working **`/contact` form** backed by `POST /contact` forwarding inquiries via SMTP to `CONTACT_EMAIL` with `Reply-To`, HTML escaping, CRLF injection stripping, hidden honeypot spam trap, and `5 req / 15 min / IP` rate limiting.
+
+### UI, Branded Loading & Motion System
+*   Collapsible `w-60 ↔ w-16` sidebar with accordion sections for `super_admin` and dynamic route breadcrumbs.
+*   Neutral light/dark surface system (`Geist` + `Geist Mono` + `Outfit` wordmark via `next/font/google`), `motion` primitives with global `<MotionConfig reducedMotion="user">`, custom animated `BrandLoader`, route-matched `loading.tsx` skeletons, `AiThinkingState` staged progress, and `2px` top `RouteProgressBar`.
+
+### Docker Optimization & Security Hardening
+*   **Multi-stage slim Docker images:**
+    *   `1065925/goalforge-frontend`: **2.2 GB → 296 MB** *(Next.js `output: "standalone"`, non-root `nextjs` user)*
+    *   `1065925/goalforge-backend`: **736.4 MB → 603 MB** *(2-stage `python:3.12-slim`, non-root `appuser`)*
+*   **Security fixes:** Fernet encryption for `resume_text_encrypted` (`ENCRYPTION_KEY`), hardened `TenantMiddleware` (ignores spoofed unauthenticated `X-Organization-Id` headers), `COOKIE_SECURE` setting, batched dependency lookups, `sqlalchemy[asyncio]` fix for Linux CI/Docker, and structured logging across `backend/app/`.
+*   **GitHub Actions:** Automated CI (`74/74` backend pytest tests, ESLint, Vitest, Docker builds) + [docker-publish.yml](.github/workflows/docker-publish.yml) workflow for automated Docker Hub publishing and README syncing.
 
 ---
 
 ## System Architecture
 
-GoalForge AI operates as a unified platform. The FastAPI backend is deployed directly onto Vercel as Serverless Functions, seamlessly integrated with the Next.js frontend. This creates a highly performant, zero-config monorepo architecture. Meanwhile, the Next.js frontend communicates directly with your local Ollama engine for private local AI tasks, entirely bypassing backend infrastructure when dealing with sensitive local queries.
+GoalForge AI runs as a unified monorepo. On Vercel, the FastAPI backend deploys as serverless functions alongside the Next.js frontend. In Docker Compose, both services run as isolated non-root containers backed by PostgreSQL 16, Redis, and optional Ollama. For sensitive local AI tasks, the browser communicates directly with local Ollama to avoid backend data egress.
 
 <p align="center">
   <img src="SYSTEM%20ARCHITECTURE.png" alt="System Architecture">
 </p>
-
-
 
 ---
 
 ## Core Features
 
 ### 1. Role-Based Workspaces
-Every user receives a tailored experience based on their permissions. Employees can draft goals, track milestones, and converse with their AI Coach. Managers are provided a dedicated portal to approve goals, escalate risks, and monitor workload. Administrators retain full control over the directory, security settings, and system metrics.
+Tailored views for **Super Admin**, **Admin**, **Manager**, and **Employee** roles — enforced on both API endpoints and the frontend `RequireRole` wrapper.
 
 ### 2. Unified Team Hierarchy & Stats
-A rigid, deeply integrated reporting structure (Super Admin -> Admin -> Manager -> Employee). Super Admins securely govern administrative domains, Admins organize managerial portfolios, and Managers oversee their direct reports. The **Teams Hub** aggregates real-time metrics—goals, assigned tasks, progression statistics, and 'Idle' tracking—giving leadership absolute visibility into organizational performance at every level.
+Structured reporting chain (`Super Admin → Admin → Manager → Employee`) with team progress rollups, active/idle tracking, and org-wide visibility.
 
 ### 3. Intelligent Goal Lifecycle
-Create dynamic goals with defined priorities, deadlines, and alignment weights. Break them down into interactive milestones that automatically calculate progress. A strict approval pipeline ensures teams stay perfectly aligned with management expectations.
+Create goals with priorities, deadlines, and weightage; break them into milestones; manage approvals, escalations, and automatic upward progress cascades from targets to tasks to goals.
 
 ### 4. Dual-Engine Hybrid AI Coach
-A powerful performance assistant built with flexibility in mind. 
-*   **Cloud Mode (Google Gemini)**: Refine goals, create action plans, parse resumes, and auto-assign tasks using the fast Gemini 2.5 models. Requests are securely routed through the backend or passed end-to-end securely from the browser.
-*   **Local Mode (Ollama)**: Communicate directly from the browser to your local machine. We bypass strict browser CORS preflight restrictions using text/plain payload streaming, allowing secure localhost connections even from production environments. 
-*   **Bring Your Own Key**: Users can securely store their own Gemini API keys in the browser. This key is end-to-end encrypted in transit and seamlessly overrides the application default, allowing individual team members to utilize their personal AI quotas for tasks like Skill Parsing and Auto Assignment directly from the UI.
-*   **Anti-Spam Rate-Limiter**: Enforces a strict 12-second client-side cooldown between consecutive local requests to protect local hardware from high-load spikes.
+*   **Cloud Mode (Google Gemini):** Goal refinement, milestone generation, resume parsing, and explainable auto-assignment.
+*   **Local Mode (Ollama):** Direct browser-to-local inference for privacy and zero API cost.
+*   **Bring Your Own Key (BYOK):** Personal Gemini API keys stored in httpOnly cookies (`custom_gemini_key`).
+*   **Rate Limiting:** Redis sliding-window rate limits (with in-memory fallback) on AI, auth, registration, and contact routes.
 
 ### 5. Enterprise Workforce Intelligence
-*   **Target to Goal Cascades**: Seamlessly break down large organizational targets into manager tasks, and further into employee goals, with automatic upward progress synchronization.
-*   **Multi-Assignee Tasks**: Break silos by assigning critical tasks to multiple cross-functional team members simultaneously, with unified progress tracking.
-*   **AI Auto-Assignment**: Explainable AI evaluates historic completion rates, current workload, and required skills to intelligently match managers to targets and employees to tasks.
-*   **Dynamic Skill Graph**: Skills evolve based on completed tasks, resulting in a verified confidence score for every capability an employee holds.
-*   **Automated Resume Parsing**: Instantly extract baseline skills and experience from uploaded PDFs or DOCX files natively into the skill profile using your choice of local or cloud AI models.
-*   **Predictive Analytics**: The system evaluates update frequency, milestone density, and deadlines to calculate the likelihood of success. The Burnout Risk Detection system scans for over-allocation and high-priority concentrations, alerting managers proactively.
+*   **Strategic Objective Alignment Trees** & **Target → Task → Goal Cascades**
+*   **Task Dependency DAGs** with cycle detection & downstream slip-impact analysis
+*   **Dynamic Skill Graph & Encrypted Resume Parsing** (PDF/DOCX)
+*   **Predictive Analytics & Burnout Detection** + workload heatmaps, capacity planning, and gamification
 
-### 6. Enterprise-Grade Security
-Engineered to adhere to high-grade corporate security standards:
-*   **Cryptographic Key Separation**: Distinct `JWT_SECRET_KEY` and `AUDIT_HMAC_KEY` configurations ensure that credential rotations do not break the immutability of historic database audit logs.
-*   **Timing-Attack Resistance**: Critical authentication endpoints (e.g., Prometheus metrics) utilize `hmac.compare_digest()` for secure token evaluation.
-*   **Consistent Reverse Proxy Trust**: Safely resolves client IPs via `X-Forwarded-For` and `X-Real-IP` behind trusted edge networks (Vercel/Render) to accurately enforce Redis sliding-window rate limits on AI models.
-*   Secure passwordless email authentication via SMTP, protected by brute-force progressive lockouts.
-*   **Critical Action OTPs**: Highly sensitive actions like user deletion are safeguarded by out-of-band OTP confirmation enforced at both the API boundary and the frontend application layer.
-*   All routes are guarded by Dual-Enforced Role Isolation (RBAC) checking JWT signatures at multiple layers, powered by a strict `RequireRole` React Higher-Order Component on the frontend.
-*   Explicit protections against IDOR vulnerabilities and stringent data-ownership checks across milestones, check-ins, and performance narratives.
-*   Secure identity impersonation allowing administrators to seamlessly assume user identities for debugging, utilizing strict cookie path scoping and role-based redirection.
-*   Live platform telemetry endpoints powered by `psutil` reporting real-time system metrics, heavily guarded by Bearer token access.
-*   Pydantic data validation with aggressive input sanitization to prevent XSS.
-*   Cryptographic audit trails for all critical operations, aggressively blocking unauthorized `UPDATE` or `DELETE` manipulations at the database level.
+### 6. Security Posture
+*   Separated `JWT_SECRET_KEY`, `AUDIT_HMAC_KEY`, and `ENCRYPTION_KEY`
+*   Fernet symmetric encryption for stored resume text + bcrypt password hashing
+*   httpOnly `SameSite=Strict` cookies (`COOKIE_SECURE`), timing-safe `/metrics` (`hmac.compare_digest`), critical-action OTP verification, and immutable HMAC-chained audit logs guarded by DB triggers
 
 ---
 
 ## Technology Stack
 
 ### Frontend
-*   **Framework**: Next.js 16 (App Router, Standalone Docker Build) & React 19
-*   **Styling & Motion**: Tailwind CSS v4, Geist / Geist Mono typography, `motion` (reduced-motion aware)
-*   **State Management and Utilities**: React Hooks, Recharts, Lucide Icons, Radix UI
+*   **Framework:** Next.js 16 (App Router, Standalone Docker Build) & React 19
+*   **Styling & Motion:** Tailwind CSS v4, `Geist` / `Geist Mono` / `Outfit`, `motion` (reduced-motion aware)
+*   **UI & Data:** Radix UI, Recharts, Lucide Icons
 
 ### Backend
-*   **Framework**: FastAPI (Python 3.11+)
-*   **Database ORM**: SQLAlchemy (Asynchronous execution with asyncpg)
-*   **Security**: JOSE (JWT authentication), bcrypt (password hashing), CORS Middleware, Python secrets (CSPRNG OTP)
+*   **Framework:** FastAPI (Python 3.12+)
+*   **ORM & Migrations:** SQLAlchemy 2 Async (`sqlalchemy[asyncio]`, `asyncpg`) + Alembic
+*   **Security:** `python-jose` (JWT), `bcrypt`, `cryptography` (Fernet), CSPRNG OTP, Redis rate limiting
 
 ### Infrastructure
-*   **Database**: PostgreSQL 16
-*   **Orchestration**: Multi-stage Docker Compose
-*   **CI/CD Pipeline**: Fully automated GitHub Actions workflow executing ESLint verifications, Pytest backend coverage, Docker dry-runs, and Continuous Deployment on pushes to `main`.
-*   **Production Hosting**: Unified Monorepo via Vercel (Next.js Frontend + FastAPI Serverless Functions).
+*   **Database & Cache:** PostgreSQL 16 (SQLite dev fallback) + Redis
+*   **Containers:** Multi-stage Docker Hub images (`1065925/goalforge-frontend` **296 MB**, `1065925/goalforge-backend` **603 MB**)
+*   **CI/CD & Hosting:** GitHub Actions + Vercel (Next.js + FastAPI Services)
 
 ---
 
 ## Quick Start Guide
 
 ### Prerequisites
-Make sure you have the following installed on your machine:
-*   Node.js (v18+)
+*   Node.js (v20+)
 *   Python (3.11+)
-*   PostgreSQL (v16+) (Or Docker)
-*   Ollama (Optional, for local private AI capability)
+*   PostgreSQL (v16+) or Docker Desktop
+*   Ollama *(optional, for private local AI)*
 
 ### 1. Clone the Repository
 ```bash
@@ -114,76 +128,74 @@ cd GoalForge-Ai
 ```
 
 ### 2. Running with Docker (Recommended)
-You can pull the prebuilt multi-stage images from Docker Hub (`1065925/goalforge-frontend` & `1065925/goalforge-backend`) or build locally:
+Pull the slim prebuilt images from Docker Hub (`1065925/goalforge-frontend` & `1065925/goalforge-backend`) or build from source:
 ```bash
-# Use published Docker Hub images
+# Pull published Docker Hub images
 docker compose pull && docker compose up -d
 
-# Or build from source
+# Or build locally
 docker compose up --build -d
 ```
-The frontend will be available at http://localhost:3000 and the backend API at http://localhost:8000. PostgreSQL is mapped to port 5433 on your host to avoid conflicts.
+*   **Frontend:** http://localhost:3000
+*   **Backend API:** http://localhost:8000 (Docs: http://localhost:8000/docs)
+*   **PostgreSQL:** `localhost:5433` *(mapped from container `5432` to avoid host conflicts)*
 
-### 3. Manual Local Installation
+### 3. Manual Local Setup
 
-#### Database Setup
-Open your PostgreSQL terminal and create the database:
-```sql
-CREATE DATABASE goalforge;
+#### Backend
+```bash
+cd backend
+python -m venv .venv
+# Windows PowerShell: .venv\Scripts\Activate.ps1
+# Linux/macOS: source .venv/bin/activate
+pip install -r requirements.txt
+uvicorn app.main:app --reload --port 8000
 ```
 
-#### Backend Setup
-1. Navigate to the backend directory: `cd backend`
-2. Create and activate a Python virtual environment:
-   ```bash
-   python -m venv venv
-   # On Windows (PowerShell): venv\Scripts\Activate.ps1
-   # On Linux/macOS: source venv/bin/activate
-   ```
-3. Install dependencies: `pip install -r requirements.txt`
-4. Run the database seed script to add standard roles and starter data: `python scripts/seed.py`
-5. Start the FastAPI server: `uvicorn app.main:app --reload --port 8000`
-
-#### Frontend Setup
-1. Navigate to the frontend directory: `cd frontend`
-2. Install dependencies: `npm install`
-3. Run the development server: `npm run dev -- --port 3000`
-4. Access the web interface at http://localhost:3000
+#### Frontend
+```bash
+cd frontend
+npm ci
+npm run dev -- --port 3000
+```
 
 ---
 
-## Production vs. Demo Gating (DEMO_MODE)
+## Key Environment Variables
 
-For security compliance, GoalForge AI restricts the exposure of One-Time Password (OTP) codes in API responses. By default, OTP codes are never returned in HTTP responses. Attempting to request an OTP when SMTP is unconfigured will result in a 500 error, enforcing secure transactional mail pathways in production.
+See [backend/.env.example](backend/.env.example) for the complete template:
 
-To run interactive preview deployments without email relays, set the following environment variable in the backend:
-```env
-DEMO_MODE=TRUE
-```
-When active, the backend returns the generated OTP code directly in the response payload for easy local testing.
+| Variable | Description |
+| --- | --- |
+| `DATABASE_URL` / `DATABASE_URL_SYNC` | PostgreSQL connection URL (required when `DEBUG=False`) |
+| `SECRET_KEY` / `JWT_SECRET_KEY` / `AUDIT_HMAC_KEY` | Separated signing and HMAC audit secrets |
+| `ENCRYPTION_KEY` | Optional dedicated key for Fernet resume encryption |
+| `COOKIE_SECURE` | Override cookie `Secure` flag (defaults to `not DEBUG`) |
+| `METRICS_TOKEN` | Bearer token guarding `/metrics` in production |
+| `CORS_ORIGINS` | Comma-separated allowed browser origins (no `*` in prod) |
+| `SMTP_HOST` / `SMTP_PORT` / `SMTP_USER` / `SMTP_PASSWORD` / `SMTP_FROM_EMAIL` | SMTP relay for OTP login, approvals, and contact form |
+| `CONTACT_EMAIL` | Destination inbox for public `/contact` submissions |
+| `DEMO_MODE` | Enables preview OTP response when SMTP is unset (blocked when `DEBUG=False`) |
 
 ---
 
 ## Ollama Local AI CORS Configuration
 
-To allow the browser frontend to make local inference calls directly to your machine's Ollama server, avoiding proxy latencies, you must allow CORS origins in Ollama.
-
-*   **Windows**: Close Ollama, open PowerShell, run `[System.Environment]::SetEnvironmentVariable('OLLAMA_ORIGINS', '*', 'User')`, and launch Ollama again.
-*   **macOS / Linux**: Run Ollama with the environment variable set: `OLLAMA_ORIGINS="*" ollama serve`
+Allow your browser frontend to call local Ollama directly:
+*   **Windows (PowerShell):** `[System.Environment]::SetEnvironmentVariable('OLLAMA_ORIGINS', '*', 'User')` *(then restart Ollama)*
+*   **macOS / Linux:** `OLLAMA_ORIGINS="*" ollama serve`
 
 ---
 
 ## Demo Access Credentials
 
-Get started instantly using our pre-seeded simulation profiles:
-
-*   **Super Administrator**: `[Hidden for Security]` | `[Hidden for Security]`
-*   **Administrator**: `admin1@goalforge.ai` | `password123`
-*   **L1 Manager**: `manager1@goalforge.ai` | `password123`
-*   **Employee**: `employee1@goalforge.ai` | `password123`
+*   **Super Administrator:** `[Hidden for Security]`
+*   **Administrator:** `admin1@goalforge.ai` | `password123`
+*   **L1 Manager:** `manager1@goalforge.ai` | `password123`
+*   **Employee:** `employee1@goalforge.ai` | `password123`
 
 ---
 
 ## License
 
-GoalForge AI is built for professional OKR tracking, advanced interactive dashboards, and modern cloud deployment demonstration. All Rights Reserved. Built by GoalForge Devs.
+Released under the [MIT License](LICENSE). Built by Harshit Sharma & GoalForge Devs.
