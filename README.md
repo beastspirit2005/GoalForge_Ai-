@@ -1,4 +1,8 @@
-# GoalForge AI
+<p align="center">
+  <img src="https://raw.githubusercontent.com/beastspirit2005/GoalForge_Ai-/main/frontend/public/logo-full.png" width="220" alt="GoalForge AI — People · Plans · Progress" />
+</p>
+
+<h1 align="center">GoalForge AI</h1>
 
 <p align="center">
   <strong>AI-Powered OKRs, Alignment Cascades &amp;<br>Workforce Performance Intelligence — v3.1</strong>

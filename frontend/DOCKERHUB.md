@@ -1,3 +1,5 @@
+![GoalForge AI](https://raw.githubusercontent.com/beastspirit2005/GoalForge_Ai-/main/frontend/src/app/icon.png)
+
 # GoalForge AI — Frontend (v3.1)
 
 [![Version](https://img.shields.io/badge/Version-3.1-4F46E5)](https://github.com/beastspirit2005/GoalForge_Ai-)
