@@ -17,24 +17,24 @@ export default function GoalTable({ goals }: Props) {
   return (
     <Table>
       <TableHeader>
-        <TableRow className="border-white/[0.06]">
-          <TableHead className="text-white/35">Goal</TableHead>
-          <TableHead className="text-white/35">Owner</TableHead>
-          <TableHead className="text-white/35">Progress</TableHead>
-          <TableHead className="text-white/35">Status</TableHead>
-          <TableHead className="text-white/35">Deadline</TableHead>
+        <TableRow className="border-border">
+          <TableHead className="text-muted-foreground">Goal</TableHead>
+          <TableHead className="text-muted-foreground">Owner</TableHead>
+          <TableHead className="text-muted-foreground">Progress</TableHead>
+          <TableHead className="text-muted-foreground">Status</TableHead>
+          <TableHead className="text-muted-foreground">Deadline</TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
         {goals.map((goal) => (
-          <TableRow key={goal.id} className="border-white/[0.04] hover:bg-white/[0.03]">
-            <TableCell className="font-medium text-white/80">{goal.title}</TableCell>
-            <TableCell className="text-white/50">{goal.owner}</TableCell>
-            <TableCell className="text-white/60">{goal.progress}%</TableCell>
+          <TableRow key={goal.id} className="border-border hover:bg-accent/40">
+            <TableCell className="font-medium text-foreground">{goal.title}</TableCell>
+            <TableCell className="text-muted-foreground">{goal.owner}</TableCell>
+            <TableCell className="font-mono text-foreground tabular">{goal.progress}%</TableCell>
             <TableCell>
               <GoalStatusBadge status={goal.status} />
             </TableCell>
-            <TableCell className="text-white/40">{goal.deadline}</TableCell>
+            <TableCell className="text-muted-foreground">{goal.deadline}</TableCell>
           </TableRow>
         ))}
       </TableBody>

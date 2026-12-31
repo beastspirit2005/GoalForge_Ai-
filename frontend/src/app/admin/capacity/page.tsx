@@ -68,10 +68,10 @@ export default function CapacityPlanningPage() {
                 Capacity planning
               </p>
             </div>
-            <h1 className="mt-3 text-3xl font-bold tracking-tight text-white lg:text-4xl">
+            <h1 className="mt-3 text-3xl font-bold tracking-tight text-foreground lg:text-4xl">
               Capacity Planning
             </h1>
-            <p className="mt-2 max-w-xl text-[14px] leading-6 text-white/40">
+            <p className="mt-2 max-w-xl text-[14px] leading-6 text-muted-foreground">
               Demand vs capacity forecasting and succession risk detection.
             </p>
           </div>
@@ -79,7 +79,7 @@ export default function CapacityPlanningPage() {
 
         {/* ── Body ── */}
         {loading ? (
-          <div className="glass-card rounded-xl p-12 text-center text-white/30 animate-fade-in-up">
+          <div className="glass-card rounded-xl p-12 text-center text-muted-foreground animate-fade-in-up">
             Loading capacity data…
           </div>
         ) : (
@@ -88,7 +88,7 @@ export default function CapacityPlanningPage() {
               <div className="stagger-children grid gap-6 md:grid-cols-2 animate-fade-in-up">
                 {/* ── Demand vs Capacity gauge ── */}
                 <div className="glass-card rounded-xl p-6">
-                  <h2 className="text-lg font-semibold text-white/90 mb-4">Demand vs Capacity</h2>
+                  <h2 className="text-lg font-semibold text-foreground mb-4">Demand vs Capacity</h2>
 
                   <div className="flex items-center gap-6">
                     {/* Circular Gauge */}
@@ -97,7 +97,7 @@ export default function CapacityPlanningPage() {
                         <circle
                           cx="50" cy="50" r="40" fill="none"
                           stroke="currentColor" strokeWidth="8"
-                          className="text-white/[0.06]"
+                          className="text-border"
                         />
                         <circle
                           cx="50" cy="50" r="40" fill="none" strokeWidth="8"
@@ -114,32 +114,32 @@ export default function CapacityPlanningPage() {
                         />
                       </svg>
                       <div className="absolute inset-0 flex flex-col items-center justify-center">
-                        <span className="text-2xl font-bold text-white">
+                        <span className="text-2xl font-bold text-foreground tabular-nums">
                           {gaugePercent(capacity)}%
                         </span>
-                        <span className="text-[10px] text-white/30">Utilization</span>
+                        <span className="text-[10px] text-muted-foreground">Utilization</span>
                       </div>
                     </div>
 
                     {/* Stats */}
                     <div className="flex-1 space-y-3">
                       <div className="flex justify-between">
-                        <span className="text-sm text-white/30">Team Size</span>
-                        <span className="font-semibold text-white/90">{capacity.employee_count} employees</span>
+                        <span className="text-sm text-muted-foreground">Team Size</span>
+                        <span className="font-semibold text-foreground tabular-nums">{capacity.employee_count} employees</span>
                       </div>
                       <div className="flex justify-between">
-                        <span className="text-sm text-white/30">Capacity</span>
-                        <span className="font-semibold text-white/90">{capacity.capacity_tasks} tasks</span>
+                        <span className="text-sm text-muted-foreground">Capacity</span>
+                        <span className="font-semibold text-foreground tabular-nums">{capacity.capacity_tasks} tasks</span>
                       </div>
                       <div className="flex justify-between">
-                        <span className="text-sm text-white/30">Demand</span>
-                        <span className="font-semibold text-white/90">{capacity.demand_tasks} tasks</span>
+                        <span className="text-sm text-muted-foreground">Demand</span>
+                        <span className="font-semibold text-foreground tabular-nums">{capacity.demand_tasks} tasks</span>
                       </div>
                       <div className="flex justify-between">
-                        <span className="text-sm text-white/30">Gap</span>
+                        <span className="text-sm text-muted-foreground">Gap</span>
                         <span
-                          className={`font-bold ${
-                            capacity.gap_percentage > 0 ? "text-red-400" : "text-emerald-400"
+                          className={`font-bold tabular-nums ${
+                            capacity.gap_percentage > 0 ? "text-red-600 dark:text-red-400" : "text-emerald-600 dark:text-emerald-400"
                           }`}
                         >
                           {capacity.gap_percentage > 0 ? "+" : ""}
@@ -153,10 +153,10 @@ export default function CapacityPlanningPage() {
                   <div
                     className={`mt-4 flex items-center gap-2 rounded-lg p-3 text-sm ${
                       capacity.status === "balanced"
-                        ? "bg-emerald-500/10 border border-emerald-500/20 text-emerald-400"
+                        ? "bg-emerald-500/10 border border-emerald-500/20 text-emerald-700 dark:text-emerald-400"
                         : capacity.status === "understaffed"
-                        ? "bg-red-500/10 border border-red-500/20 text-red-400"
-                        : "bg-yellow-500/10 border border-yellow-500/20 text-yellow-400"
+                        ? "bg-red-500/10 border border-red-500/20 text-red-700 dark:text-red-400"
+                        : "bg-yellow-500/10 border border-yellow-500/20 text-yellow-700 dark:text-yellow-400"
                     }`}
                   >
                     {capacity.status === "balanced" ? (
@@ -172,13 +172,13 @@ export default function CapacityPlanningPage() {
 
                 {/* ── Succession Risks ── */}
                 <div className="glass-card rounded-xl p-6">
-                  <h2 className="text-lg font-semibold text-white/90 mb-4">Succession Risks</h2>
+                  <h2 className="text-lg font-semibold text-foreground mb-4">Succession Risks</h2>
 
                   {risks.length === 0 ? (
                     <div className="glass-card rounded-xl p-8 text-center">
-                      <ShieldCheck className="mx-auto h-10 w-10 text-emerald-400" />
-                      <p className="mt-2 font-medium text-white/90">No Critical Risks</p>
-                      <p className="mt-1 text-sm text-white/30">
+                      <ShieldCheck className="mx-auto h-10 w-10 text-emerald-600 dark:text-emerald-400" />
+                      <p className="mt-2 font-medium text-foreground">No Critical Risks</p>
+                      <p className="mt-1 text-sm text-muted-foreground">
                         Skill coverage is well-distributed.
                       </p>
                     </div>
@@ -190,16 +190,16 @@ export default function CapacityPlanningPage() {
                           className="glass-card-hover flex items-start gap-3 rounded-lg p-3"
                         >
                           {risk.risk_level === "critical" ? (
-                            <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-red-400" />
+                            <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-red-600 dark:text-red-400" />
                           ) : (
-                            <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-orange-400" />
+                            <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-orange-600 dark:text-orange-400" />
                           )}
 
                           <div className="min-w-0 flex-1">
-                            <p className="font-medium capitalize text-white/90">
+                            <p className="font-medium capitalize text-foreground">
                               {risk.skill_name}
                             </p>
-                            <p className="text-xs text-white/30">
+                            <p className="text-xs text-muted-foreground">
                               {risk.primary_owner_name} handles {risk.usage_percentage}% of{" "}
                               {risk.total_tasks_with_skill} tasks
                             </p>
@@ -208,7 +208,7 @@ export default function CapacityPlanningPage() {
                                 {risk.backup_candidates.map((b, i) => (
                                   <span
                                     key={i}
-                                    className="rounded-full bg-white/[0.06] px-2 py-0.5 text-[10px] text-white/50"
+                                    className="rounded-full bg-muted px-2 py-0.5 text-[10px] text-muted-foreground"
                                   >
                                     {b.name} ({b.proficiency}%)
                                   </span>
@@ -220,8 +220,8 @@ export default function CapacityPlanningPage() {
                           <span
                             className={`shrink-0 rounded-full border px-2 py-0.5 text-[10px] font-bold uppercase ${
                               risk.risk_level === "critical"
-                                ? "border-red-500/30 bg-red-500/15 text-red-400"
-                                : "border-orange-500/30 bg-orange-500/15 text-orange-400"
+                                ? "border-red-500/30 bg-red-500/15 text-red-700 dark:text-red-400"
+                                : "border-orange-500/30 bg-orange-500/15 text-orange-700 dark:text-orange-400"
                             }`}
                           >
                             {risk.risk_level}

@@ -33,11 +33,11 @@ export default function GoalDetailPage() {
     <DashboardLayout>
       <div className="space-y-6">
         {/* Hero header */}
-        <div className="premium-panel rounded-xl p-6 text-white sm:p-8">
+        <div className="premium-panel rounded-xl p-6 text-foreground sm:p-8">
           <div className="flex flex-col gap-6 sm:flex-row sm:items-start sm:justify-between">
             <div className="space-y-3">
               <div className="flex flex-wrap items-center gap-2">
-                <Badge className="border-0 bg-white/10 text-white">
+                <Badge className="border-0 bg-muted text-foreground">
                   {goal.id}
                 </Badge>
                 <GoalStatusBadge status={goal.status} />
@@ -46,16 +46,16 @@ export default function GoalDetailPage() {
               <h1 className="text-3xl font-semibold tracking-normal">
                 {goal.title}
               </h1>
-              <p className="max-w-2xl text-sm leading-6 text-white/70">
+              <p className="max-w-2xl text-sm leading-6 text-muted-foreground">
                 {goal.target}
               </p>
             </div>
-            <div className="grid shrink-0 gap-2 rounded-lg border border-white/10 bg-white/[0.06] p-4 text-sm">
-              <span className="text-slate-400">Progress</span>
-              <span className="text-4xl font-semibold">{goal.progress}%</span>
-              <div className="mt-1 h-2 w-40 rounded-full bg-white/20">
+            <div className="grid shrink-0 gap-2 rounded-lg border border-border bg-muted/40 p-4 text-sm">
+              <span className="text-muted-foreground">Progress</span>
+              <span className="text-4xl font-semibold tabular-nums">{goal.progress}%</span>
+              <div className="mt-1 h-2 w-40 rounded-full bg-muted">
                 <div
-                  className="h-2 rounded-full bg-white transition-all"
+                  className="h-2 rounded-full bg-primary transition-all"
                   style={{ width: `${goal.progress}%` }}
                 />
               </div>

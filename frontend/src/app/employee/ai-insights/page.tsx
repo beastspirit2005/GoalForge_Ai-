@@ -11,11 +11,11 @@ export default function AIInsightsPage() {
   return (
     <DashboardLayout>
       <div className="space-y-6">
-        <div className="premium-panel rounded-xl p-6 text-white">
+        <div className="premium-panel rounded-xl p-6 text-foreground">
           <h1 className="text-3xl font-semibold tracking-normal">
             AI insights
           </h1>
-          <p className="mt-2 text-sm text-white/70">
+          <p className="mt-2 text-sm text-muted-foreground">
             Explainable recommendations for goals that need attention.
           </p>
         </div>

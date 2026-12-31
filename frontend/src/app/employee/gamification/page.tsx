@@ -89,10 +89,10 @@ export default function GamificationPage() {
                 Gamification Hub
               </p>
             </div>
-            <h1 className="mt-3 text-3xl font-bold tracking-tight text-white lg:text-4xl">
+            <h1 className="mt-3 text-3xl font-bold tracking-tight text-foreground lg:text-4xl">
               🏆 Gamification
             </h1>
-            <p className="mt-2 max-w-xl text-[14px] leading-6 text-white/40">
+            <p className="mt-2 max-w-xl text-[14px] leading-6 text-muted-foreground">
               Leaderboards, work points, and blockchain-verified rewards.
             </p>
           </div>
@@ -107,7 +107,7 @@ export default function GamificationPage() {
               className={`flex items-center gap-1.5 rounded-md px-4 py-2 text-sm font-medium transition-all ${
                 tab === t
                   ? "bg-[var(--gf-indigo)] text-white shadow-lg shadow-[var(--gf-indigo)]/25"
-                  : "text-white/40 hover:text-white/70 hover:bg-white/[0.04]"
+                  : "text-muted-foreground hover:text-foreground hover:bg-muted"
               }`}
             >
               {t === "leaderboard" ? (
@@ -127,16 +127,16 @@ export default function GamificationPage() {
 
         {/* ── Content ── */}
         {loading ? (
-          <div className="glass-card rounded-xl p-12 text-center text-white/30">
+          <div className="glass-card rounded-xl p-12 text-center text-muted-foreground">
             Loading...
           </div>
         ) : tab === "leaderboard" ? (
           <section className="stagger-children space-y-2">
             {leaderboard.length === 0 ? (
               <div className="glass-card rounded-xl p-12 text-center">
-                <Trophy className="mx-auto h-10 w-10 text-white/20" />
-                <p className="mt-3 font-medium text-white/90">Leaderboard is empty</p>
-                <p className="mt-1 text-sm text-white/30">
+                <Trophy className="mx-auto h-10 w-10 text-muted-foreground/60" />
+                <p className="mt-3 font-medium text-foreground">Leaderboard is empty</p>
+                <p className="mt-1 text-sm text-muted-foreground">
                   Points will appear as employees complete goals.
                 </p>
               </div>
@@ -144,7 +144,7 @@ export default function GamificationPage() {
               leaderboard.map((entry) => (
                 <div
                   key={entry.user_id}
-                  className={`glass-card-hover flex items-center gap-4 rounded-xl border p-4 transition-all hover:border-slate-300 dark:hover:border-white/[0.15] ${rankStyle(entry.rank)} text-slate-800 dark:text-white`}
+                  className={`glass-card-hover flex items-center gap-4 rounded-xl border p-4 transition-all hover:border-slate-300 dark:hover:border-white/[0.15] ${rankStyle(entry.rank)} text-foreground`}
                 >
                   <div className="w-10 text-center text-2xl font-bold">
                     {rankIcon(entry.rank)}
@@ -157,16 +157,16 @@ export default function GamificationPage() {
                       .slice(0, 2)}
                   </div>
                   <div className="min-w-0 flex-1">
-                    <p className="truncate font-semibold text-slate-900 dark:text-white/90">
+                    <p className="truncate font-semibold text-foreground">
                       {entry.name}
                     </p>
-                    <p className="text-xs text-slate-500 dark:text-white/30">{entry.department}</p>
+                    <p className="text-xs text-muted-foreground">{entry.department}</p>
                   </div>
                   <div className="shrink-0 text-right">
-                    <p className="bg-gradient-to-r from-yellow-500 to-amber-600 dark:from-yellow-400 dark:to-amber-500 bg-clip-text text-xl font-bold text-transparent">
+                    <p className="text-xl font-bold text-amber-600 dark:text-amber-400 tabular-nums">
                       {entry.work_points.toLocaleString()}
                     </p>
-                    <p className="text-[10px] text-slate-400 dark:text-white/30">points</p>
+                    <p className="text-[10px] text-muted-foreground">points</p>
                   </div>
                 </div>
               ))
@@ -178,7 +178,7 @@ export default function GamificationPage() {
             <div className="glass-card rounded-xl p-6">
               <div className="mb-4 flex items-center gap-2">
                 <Coins className="h-4 w-4 text-[var(--gf-amber)]" />
-                <h2 className="text-lg font-semibold text-white/90">
+                <h2 className="text-lg font-semibold text-foreground">
                   Your Work Points
                 </h2>
               </div>
@@ -186,18 +186,18 @@ export default function GamificationPage() {
               {myPoints ? (
                 <div className="space-y-4">
                   <div className="text-center">
-                    <p className="bg-gradient-to-r from-yellow-400 to-amber-500 bg-clip-text text-5xl font-bold text-transparent">
+                    <p className="text-5xl font-bold text-amber-600 dark:text-amber-400 tabular-nums">
                       {myPoints.db_points.toLocaleString()}
                     </p>
-                    <p className="mt-1 text-sm text-white/30">Total Points</p>
+                    <p className="mt-1 text-sm text-muted-foreground">Total Points</p>
                   </div>
 
                   <div className="mt-4 grid grid-cols-2 gap-3">
                     <div className="metric-card rounded-lg p-3 text-center">
-                      <p className="text-lg font-bold text-white/90">
+                      <p className="text-lg font-bold text-foreground tabular-nums">
                         {myPoints.chain_balance}
                       </p>
-                      <p className="flex items-center justify-center gap-1 text-[10px] text-white/30">
+                      <p className="flex items-center justify-center gap-1 text-[10px] text-muted-foreground">
                         <Link2 className="h-3 w-3" />
                         Blockchain
                       </p>
@@ -206,8 +206,8 @@ export default function GamificationPage() {
                       <p
                         className={`flex items-center justify-center gap-1 text-lg font-bold ${
                           myPoints.is_synced
-                            ? "text-emerald-400"
-                            : "text-red-400"
+                            ? "text-emerald-600 dark:text-emerald-400"
+                            : "text-red-600 dark:text-red-400"
                         }`}
                       >
                         {myPoints.is_synced ? (
@@ -222,12 +222,12 @@ export default function GamificationPage() {
                           </>
                         )}
                       </p>
-                      <p className="text-[10px] text-white/30">Status</p>
+                      <p className="text-[10px] text-muted-foreground">Status</p>
                     </div>
                   </div>
                 </div>
               ) : (
-                <p className="text-center text-sm text-white/30">
+                <p className="text-center text-sm text-muted-foreground">
                   No points data available.
                 </p>
               )}
@@ -237,13 +237,13 @@ export default function GamificationPage() {
             <div className="glass-card rounded-xl p-6">
               <div className="mb-4 flex items-center gap-2">
                 <ArrowRightLeft className="h-4 w-4 text-[var(--gf-cyan)]" />
-                <h2 className="text-lg font-semibold text-white/90">
+                <h2 className="text-lg font-semibold text-foreground">
                   Recent Transactions
                 </h2>
               </div>
 
               {transactions.length === 0 ? (
-                <p className="p-4 text-center text-sm text-white/30">
+                <p className="p-4 text-center text-sm text-muted-foreground">
                   No transactions yet.
                 </p>
               ) : (
@@ -251,21 +251,21 @@ export default function GamificationPage() {
                   {transactions.map((txn) => (
                     <div
                       key={txn.id}
-                      className="glass-card-hover flex items-center justify-between rounded-lg border border-white/[0.04] p-3 transition-colors"
+                      className="glass-card-hover flex items-center justify-between rounded-lg border border-border p-3 transition-colors"
                     >
                       <div>
-                        <p className="text-sm font-medium capitalize text-white/90">
+                        <p className="text-sm font-medium capitalize text-foreground">
                           {txn.reason.replace(/_/g, " ")}
                         </p>
-                        <p className="text-[10px] text-white/30">
+                        <p className="text-[10px] text-muted-foreground">
                           {txn.created_at?.split("T")[0]}
                         </p>
                       </div>
                       <span
-                        className={`font-bold ${
+                        className={`font-bold tabular-nums ${
                           txn.points_delta > 0
-                            ? "text-emerald-400"
-                            : "text-red-400"
+                            ? "text-emerald-600 dark:text-emerald-400"
+                            : "text-red-600 dark:text-red-400"
                         }`}
                       >
                         {txn.points_delta > 0 ? "+" : ""}

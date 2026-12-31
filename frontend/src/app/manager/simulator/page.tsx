@@ -68,10 +68,10 @@ export default function SimulatorPage() {
                 Resource Planning
               </p>
             </div>
-            <h1 className="mt-3 text-3xl font-bold tracking-tight text-white lg:text-4xl">
+            <h1 className="mt-3 text-3xl font-bold tracking-tight text-foreground lg:text-4xl">
               Capacity Simulator
             </h1>
-            <p className="mt-2 max-w-xl text-[14px] leading-6 text-white/40">
+            <p className="mt-2 max-w-xl text-[14px] leading-6 text-muted-foreground">
               Simulate workload distribution, predict project delivery probability, and identify department bottlenecks.
             </p>
           </div>
@@ -83,16 +83,16 @@ export default function SimulatorPage() {
           <div className="glass-card rounded-xl p-6 lg:col-span-2 space-y-6">
             <div className="flex items-center gap-2">
               <Settings className="h-5 w-5 text-[var(--gf-cyan)]" />
-              <h2 className="text-lg font-semibold text-white/90">Prediction Settings</h2>
+              <h2 className="text-lg font-semibold text-foreground">Prediction Settings</h2>
             </div>
-            <p className="text-sm text-white/30">
+            <p className="text-sm text-muted-foreground">
               Select your preferred predictive AI engine and model, then trigger the simulator to run Monte Carlo forecasts over current target dates.
             </p>
 
             <div className="grid gap-6 md:grid-cols-2">
               {/* AI Engine Selection */}
               <div className="space-y-2.5">
-                <label className="text-xs font-semibold uppercase tracking-wider text-white/40 flex items-center gap-1.5">
+                <label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
                   AI Engine
                 </label>
                 <div className="grid grid-cols-2 gap-2">
@@ -103,8 +103,8 @@ export default function SimulatorPage() {
                       onClick={() => setAiProvider(prov)}
                       className={`rounded-xl border py-2.5 text-sm font-semibold capitalize transition-all ${
                         aiProvider === prov
-                          ? "border-[var(--gf-indigo)] bg-[var(--gf-indigo)]/10 text-[var(--gf-indigo)] dark:text-indigo-300 shadow-md shadow-[var(--gf-indigo)]/5"
-                          : "border-white/[0.08] bg-white/[0.02] text-white/40 hover:text-white/70 hover:bg-white/[0.04]"
+                          ? "border-[var(--gf-indigo)] bg-[var(--gf-indigo)]/10 text-[var(--gf-indigo)] dark:text-indigo-300"
+                          : "border-border bg-muted/30 text-muted-foreground hover:text-foreground hover:bg-muted/60"
                       }`}
                     >
                       {prov === "gemini" ? "Google Gemini" : "Local Ollama"}
@@ -115,15 +115,15 @@ export default function SimulatorPage() {
 
               {/* Model Selection */}
               <div className="space-y-2.5">
-                <label className="text-xs font-semibold uppercase tracking-wider text-white/40">
+                <label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                   {aiProvider === "gemini" ? "Gemini Model" : "Ollama Model"}
                 </label>
                 {aiProvider === "gemini" ? (
                   <Select value={aiModel} onValueChange={setAiModel}>
-                    <SelectTrigger className="w-full h-[42px] border-slate-200 dark:border-white/[0.08] bg-slate-50 dark:bg-white/[0.02] text-slate-800 dark:text-white/80 rounded-xl">
+                    <SelectTrigger className="w-full h-[42px] border-border bg-background text-foreground rounded-xl">
                       <SelectValue placeholder="Select Gemini model" />
                     </SelectTrigger>
-                    <SelectContent className="border-slate-200 dark:border-white/[0.08] bg-white dark:bg-[#0c0915] text-slate-800 dark:text-white/80">
+                    <SelectContent className="border-border bg-popover text-popover-foreground">
                       <SelectItem value="gemini-2.5-flash">gemini-2.5-flash</SelectItem>
                       <SelectItem value="gemini-2.0-flash">gemini-2.0-flash</SelectItem>
                       <SelectItem value="gemini-1.5-pro">gemini-1.5-pro</SelectItem>
@@ -131,10 +131,10 @@ export default function SimulatorPage() {
                   </Select>
                 ) : (
                   <Select value={aiModel} onValueChange={setAiModel}>
-                    <SelectTrigger className="w-full h-[42px] border-slate-200 dark:border-white/[0.08] bg-slate-50 dark:bg-white/[0.02] text-slate-800 dark:text-white/80 rounded-xl">
+                    <SelectTrigger className="w-full h-[42px] border-border bg-background text-foreground rounded-xl">
                       <SelectValue placeholder="Select local model" />
                     </SelectTrigger>
-                    <SelectContent className="border-slate-200 dark:border-white/[0.08] bg-white dark:bg-[#0c0915] text-slate-800 dark:text-white/80">
+                    <SelectContent className="border-border bg-popover text-popover-foreground">
                       {ollamaModels.map((m) => (
                         <SelectItem key={m} value={m}>
                           {m}
@@ -151,8 +151,8 @@ export default function SimulatorPage() {
               </div>
             </div>
 
-            <div className="pt-4 border-t border-white/[0.06] flex items-center justify-between">
-              <div className="flex items-center gap-2 text-xs text-white/30">
+            <div className="pt-4 border-t border-border flex items-center justify-between">
+              <div className="flex items-center gap-2 text-xs text-muted-foreground">
                 <Brain className="h-4 w-4 text-[var(--gf-cyan)]" />
                 <span>Uses current user skill matrix & timeline constraints.</span>
               </div>
@@ -170,24 +170,24 @@ export default function SimulatorPage() {
           <div className="glass-card rounded-xl p-6 space-y-4">
             <div className="flex items-center gap-2">
               <Activity className="h-5 w-5 text-[var(--gf-cyan)]" />
-              <h3 className="text-md font-semibold text-white/90">System Health</h3>
+              <h3 className="text-md font-semibold text-foreground">System Health</h3>
             </div>
             <div className="space-y-3 text-sm">
-              <div className="flex justify-between py-1.5 border-b border-white/[0.04]">
-                <span className="text-white/30">Total Active Targets</span>
-                <span className="font-semibold text-white/80">14 Targets</span>
+              <div className="flex justify-between py-1.5 border-b border-border">
+                <span className="text-muted-foreground">Total Active Targets</span>
+                <span className="font-semibold text-foreground">14 Targets</span>
               </div>
-              <div className="flex justify-between py-1.5 border-b border-white/[0.04]">
-                <span className="text-white/30">Department Coverage</span>
-                <span className="font-semibold text-white/80">92%</span>
+              <div className="flex justify-between py-1.5 border-b border-border">
+                <span className="text-muted-foreground">Department Coverage</span>
+                <span className="font-semibold text-foreground">92%</span>
               </div>
-              <div className="flex justify-between py-1.5 border-b border-white/[0.04]">
-                <span className="text-white/30">Skill Gap Matches</span>
+              <div className="flex justify-between py-1.5 border-b border-border">
+                <span className="text-muted-foreground">Skill Gap Matches</span>
                 <span className="font-semibold text-[var(--gf-emerald)]">Optimal</span>
               </div>
             </div>
-            <div className="rounded-lg bg-white/[0.02] border border-white/[0.04] p-3 text-xs text-white/30 leading-relaxed flex gap-2">
-              <HelpCircle className="h-4 w-4 shrink-0 text-white/40 mt-0.5" />
+            <div className="rounded-lg bg-muted/40 border border-border p-3 text-xs text-muted-foreground leading-relaxed flex gap-2">
+              <HelpCircle className="h-4 w-4 shrink-0 text-muted-foreground mt-0.5" />
               <span>
                 Predictions use historical target success rates, skill gaps from uploaded resumes, and current task velocity metrics.
               </span>
@@ -200,19 +200,19 @@ export default function SimulatorPage() {
           <div className="glass-card-hover rounded-xl p-6 border-l-4 border-[var(--gf-indigo)] animate-fade-in-up">
             <div className="flex items-start gap-4">
               <div className="rounded-full bg-[var(--gf-indigo)]/10 p-3 border border-[var(--gf-indigo)]/20 text-[var(--gf-indigo)]">
-                <CheckCircle2 className="h-6 w-6 text-indigo-400" />
+                <CheckCircle2 className="h-6 w-6 text-indigo-600 dark:text-indigo-400" />
               </div>
               <div className="space-y-2 flex-1">
-                <h3 className="text-lg font-bold text-white/90">Simulation Success</h3>
-                <p className="text-sm leading-relaxed text-white/60">
+                <h3 className="text-lg font-bold text-foreground">Simulation Success</h3>
+                <p className="text-sm leading-relaxed text-muted-foreground">
                   {simulationResult}
                 </p>
                 <div className="flex items-center gap-4 mt-3">
-                  <span className="text-xs bg-white/[0.06] text-white/50 px-2.5 py-1 rounded-full border border-white/[0.08] flex items-center gap-1.5">
+                  <span className="text-xs bg-muted text-muted-foreground px-2.5 py-1 rounded-full border border-border flex items-center gap-1.5">
                     <span className="h-2 w-2 rounded-full bg-[var(--gf-cyan)]" />
                     Confidence: High
                   </span>
-                  <span className="text-xs bg-white/[0.06] text-white/50 px-2.5 py-1 rounded-full border border-white/[0.08] flex items-center gap-1.5">
+                  <span className="text-xs bg-muted text-muted-foreground px-2.5 py-1 rounded-full border border-border flex items-center gap-1.5">
                     <span className="h-2 w-2 rounded-full bg-[var(--gf-indigo)]" />
                     Iterations: 1,000 runs
                   </span>

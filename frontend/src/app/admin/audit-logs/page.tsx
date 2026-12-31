@@ -120,13 +120,13 @@ export default function AuditLogsPage() {
         </div>
 
         {/* Filters Controls Panel */}
-        <div className="flex flex-col gap-4 rounded-xl border border-white/[0.06] bg-white/[0.02] p-4 md:flex-row md:items-center md:justify-between">
+        <div className="flex flex-col gap-4 rounded-xl border border-border bg-card p-4 md:flex-row md:items-center md:justify-between">
           <div className="flex flex-wrap items-center gap-3">
             {/* Search Input */}
             <div className="relative">
-              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
               <Input
-                className="h-9 w-64 pl-9 rounded-lg border-white/[0.08] dark:bg-white/[0.04] bg-slate-100 dark:text-white"
+                className="h-9 w-64 pl-9 rounded-lg border-border bg-muted/40 text-foreground"
                 placeholder="Search by name, action, detail..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
@@ -135,25 +135,25 @@ export default function AuditLogsPage() {
 
             {/* Date Picker Input */}
             <div className="relative">
-              <Calendar className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+              <Calendar className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
               <Input
                 type="date"
-                className="h-9 w-48 pl-9 rounded-lg border-white/[0.08] dark:bg-white/[0.04] bg-slate-100 dark:text-white dark:[color-scheme:dark]"
+                className="h-9 w-48 pl-9 rounded-lg border-border bg-muted/40 text-foreground dark:[color-scheme:dark]"
                 value={filterDate}
                 onChange={(e) => setFilterDate(e.target.value)}
               />
             </div>
 
             {/* Sorting Toggle */}
-            <div className="flex items-center gap-2 rounded-lg border border-white/[0.08] bg-white/[0.02] px-2 py-1">
-              <SlidersHorizontal className="h-3.5 w-3.5 text-slate-400" />
+            <div className="flex items-center gap-2 rounded-lg border border-border bg-muted/40 px-2 py-1">
+              <SlidersHorizontal className="h-3.5 w-3.5 text-muted-foreground" />
               <select
-                className="bg-transparent text-xs text-slate-600 dark:text-white/80 outline-none border-none cursor-pointer py-0.5"
+                className="bg-transparent text-xs text-foreground outline-none border-none cursor-pointer py-0.5"
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value as "alphabetical" | "latest")}
               >
-                <option value="alphabetical" className="bg-[oklch(0.13_0.015_270)]">Alphabetical (A-Z)</option>
-                <option value="latest" className="bg-[oklch(0.13_0.015_270)]">Latest Logs</option>
+                <option value="alphabetical" className="bg-card text-foreground">Alphabetical (A-Z)</option>
+                <option value="latest" className="bg-card text-foreground">Latest Logs</option>
               </select>
             </div>
           </div>
@@ -164,7 +164,7 @@ export default function AuditLogsPage() {
               variant="outline"
               size="sm"
               onClick={resetFilters}
-              className="h-9 gap-1.5 rounded-lg border-white/[0.08] dark:bg-white/[0.04] bg-slate-100 text-xs text-slate-600 dark:text-white/60 hover:text-white"
+              className="h-9 gap-1.5 rounded-lg border-border bg-muted/40 text-xs text-muted-foreground hover:text-foreground"
             >
               <RefreshCw className="h-3.5 w-3.5" />
               Reset Filters
@@ -173,7 +173,7 @@ export default function AuditLogsPage() {
         </div>
 
         {/* Unified Timeline Layout */}
-        <Card className="product-surface rounded-xl border border-white/[0.06] bg-white/[0.02]">
+        <Card className="product-surface rounded-xl border border-border bg-card">
           <div className="p-4 border-b border-slate-100 dark:border-white/[0.04] bg-slate-50/50 dark:bg-white/[0.01]">
             <h3 className="font-semibold text-slate-900 dark:text-white flex items-center justify-between">
               Event Timeline

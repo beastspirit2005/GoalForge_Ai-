@@ -200,7 +200,7 @@ export default function ApprovalTable() {
 
   if (queue.length === 0) {
     return (
-      <div className="flex h-32 items-center justify-center rounded-xl border border-white/[0.06] text-sm text-slate-500 dark:text-white/50">
+      <div className="flex h-32 items-center justify-center rounded-xl border border-border text-sm text-muted-foreground">
         No pending approvals in the queue.
       </div>
     )

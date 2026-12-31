@@ -156,9 +156,9 @@ export default function SettingsPage() {
   return (
     <DashboardLayout>
       <div className="space-y-6 max-w-4xl">
-        <div className="premium-panel rounded-xl p-6 text-white dark:text-white">
+        <div className="premium-panel rounded-xl p-6 text-foreground">
           <h1 className="text-2xl font-bold tracking-normal">Settings</h1>
-          <p className="mt-2 text-sm opacity-80">Manage your profile, preferences, and AI features.</p>
+          <p className="mt-2 text-sm text-muted-foreground">Manage your profile, preferences, and AI features.</p>
         </div>
 
         <div className="grid gap-6 md:grid-cols-2">

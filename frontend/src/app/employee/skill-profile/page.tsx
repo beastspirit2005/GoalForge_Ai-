@@ -145,17 +145,17 @@ export default function SkillProfilePage() {
                 Skill Intelligence
               </p>
             </div>
-            <h1 className="mt-3 text-3xl font-bold tracking-tight text-white lg:text-4xl">
+            <h1 className="mt-3 text-3xl font-bold tracking-tight text-foreground lg:text-4xl">
               Skill Intelligence
             </h1>
-            <p className="mt-2 max-w-xl text-[14px] leading-6 text-white/40">
+            <p className="mt-2 max-w-xl text-[14px] leading-6 text-muted-foreground">
               Your verified skill profile, resume analysis, and learning paths.
             </p>
           </div>
         </section>
 
         {/* ── Tabs ── */}
-        <div className="flex gap-1 rounded-lg border border-white/[0.06] bg-white/[0.02] p-1 w-fit animate-fade-in-up">
+        <div className="flex gap-1 rounded-lg border border-border bg-card p-1 w-fit animate-fade-in-up">
           {(["skills", "resume", "learning"] as const).map((t) => (
             <button
               key={t}
@@ -163,7 +163,7 @@ export default function SkillProfilePage() {
               className={`flex items-center gap-1.5 rounded-md px-4 py-2 text-sm font-medium transition-all ${
                 tab === t
                   ? "bg-[var(--gf-indigo)] text-white shadow-lg shadow-[var(--gf-indigo)]/25"
-                  : "text-white/40 hover:text-white/70 hover:bg-white/[0.04]"
+                  : "text-muted-foreground hover:text-foreground hover:bg-muted"
               }`}
             >
               {t === "skills" ? (
@@ -179,16 +179,16 @@ export default function SkillProfilePage() {
 
         {/* ── Content ── */}
         {loading ? (
-          <div className="glass-card rounded-xl p-12 text-center text-white/30">
+          <div className="glass-card rounded-xl p-12 text-center text-muted-foreground">
             Loading skill data...
           </div>
         ) : tab === "skills" ? (
           <div className="space-y-3 stagger-children">
             {skills.length === 0 ? (
               <div className="glass-card rounded-xl p-12 text-center">
-                <BarChart3 className="mx-auto h-10 w-10 text-white/20" />
-                <p className="mt-3 font-medium text-white/90">No skills on profile yet</p>
-                <p className="mt-1 text-sm text-white/30">
+                <BarChart3 className="mx-auto h-10 w-10 text-muted-foreground/60" />
+                <p className="mt-3 font-medium text-foreground">No skills on profile yet</p>
+                <p className="mt-1 text-sm text-muted-foreground">
                   Upload your resume or add skills manually to build your profile.
                 </p>
               </div>
@@ -199,18 +199,18 @@ export default function SkillProfilePage() {
                   <div key={skill.skill_name} className="glass-card-hover rounded-xl p-4">
                     <div className="flex items-center justify-between mb-2">
                       <div className="flex items-center gap-2">
-                        <h3 className="font-semibold text-white/90">{skill.skill_name}</h3>
-                        <span className="rounded-full bg-white/[0.06] px-2 py-0.5 text-[10px] text-white/30 capitalize">
+                        <h3 className="font-semibold text-foreground">{skill.skill_name}</h3>
+                        <span className="rounded-full bg-muted px-2 py-0.5 text-[10px] text-muted-foreground capitalize">
                           {skill.base_source}
                         </span>
                       </div>
-                      <span className="text-lg font-bold bg-gradient-to-r from-[var(--gf-cyan)] to-[var(--gf-indigo)] bg-clip-text text-transparent">
+                      <span className="text-lg font-bold text-foreground tabular-nums">
                         {skill.confidence_percentage}%
                       </span>
                     </div>
 
                     {/* Confidence Bar */}
-                    <div className="h-2 w-full rounded-full bg-white/[0.06] mb-2">
+                    <div className="h-2 w-full rounded-full bg-muted mb-2">
                       <div
                         className={`h-full rounded-full transition-all ${bar.className}`}
                         style={{ width: bar.width }}
@@ -218,7 +218,7 @@ export default function SkillProfilePage() {
                     </div>
 
                     {/* Breakdown */}
-                    <div className="flex gap-4 text-[10px] text-white/30">
+                    <div className="flex gap-4 text-[10px] text-muted-foreground">
                       <span className="flex items-center gap-1">
                         <FileText className="h-3 w-3" /> Resume: {(skill.breakdown.resume_confidence * 100).toFixed(0)}%
                       </span>
@@ -238,9 +238,9 @@ export default function SkillProfilePage() {
           <div className="glass-card rounded-xl p-6 animate-fade-in-up">
             <div className="flex items-center gap-2 mb-1">
               <FileText className="h-5 w-5 text-[var(--gf-cyan)]" />
-              <h2 className="text-lg font-semibold text-white/90">Upload Resume</h2>
+              <h2 className="text-lg font-semibold text-foreground">Upload Resume</h2>
             </div>
-            <p className="text-sm text-white/30 mb-6">
+            <p className="text-sm text-muted-foreground mb-6">
               Upload your resume (.pdf, .docx, or .txt). The AI engine will parse the document semantically, extract your skills, and update your profile automatically.
             </p>
 
@@ -254,7 +254,7 @@ export default function SkillProfilePage() {
                   ? "border-[var(--gf-indigo)] bg-[var(--gf-indigo)]/5"
                   : selectedFile
                   ? "border-[var(--gf-emerald)]/50 bg-[var(--gf-emerald)]/5"
-                  : "border-white/[0.08] bg-white/[0.02] hover:border-white/[0.16] hover:bg-white/[0.04]"
+                  : "border-border bg-muted/30 hover:border-foreground/30 hover:bg-muted/50"
               }`}
             >
               <input
@@ -270,14 +270,14 @@ export default function SkillProfilePage() {
                   htmlFor="resume-file-input"
                   className="flex flex-col items-center justify-center cursor-pointer w-full h-full"
                 >
-                  <div className="rounded-full bg-white/[0.04] p-4 mb-3 border border-white/[0.06] transition-transform group-hover:scale-110">
-                    <UploadCloud className="h-6 w-6 text-white/40" />
+                  <div className="rounded-full bg-muted p-4 mb-3 border border-border transition-transform group-hover:scale-110">
+                    <UploadCloud className="h-6 w-6 text-muted-foreground" />
                   </div>
-                  <p className="text-sm font-medium text-white/80">
+                  <p className="text-sm font-medium text-foreground">
                     Drag and drop your file here, or{" "}
                     <span className="text-[var(--gf-cyan)] hover:underline">browse</span>
                   </p>
-                  <p className="text-xs text-white/20 mt-1.5">
+                  <p className="text-xs text-muted-foreground mt-1.5">
                     Supports PDF, DOCX, and TXT up to 5MB
                   </p>
                 </label>
@@ -286,17 +286,17 @@ export default function SkillProfilePage() {
                   <div className="rounded-full bg-[var(--gf-emerald)]/10 p-4 mb-3 border border-[var(--gf-emerald)]/20">
                     <Paperclip className="h-6 w-6 text-[var(--gf-emerald)]" />
                   </div>
-                  <p className="text-sm font-semibold text-white/90 truncate max-w-xs">
+                  <p className="text-sm font-semibold text-foreground truncate max-w-xs">
                     {selectedFile.name}
                   </p>
-                  <p className="text-xs text-white/30 mt-1">
+                  <p className="text-xs text-muted-foreground mt-1">
                     {selectedFile.size < 1024 * 1024
                       ? `${(selectedFile.size / 1024).toFixed(2)} KB`
                       : `${(selectedFile.size / 1024 / 1024).toFixed(2)} MB`}
                   </p>
                   <button
                     onClick={() => setSelectedFile(null)}
-                    className="mt-4 flex items-center gap-1.5 rounded-lg border border-red-500/20 bg-red-500/10 px-3 py-1.5 text-xs font-medium text-red-400 hover:bg-red-500/20 transition-all"
+                    className="mt-4 flex items-center gap-1.5 rounded-lg border border-red-500/20 bg-red-500/10 px-3 py-1.5 text-xs font-medium text-red-600 dark:text-red-400 hover:bg-red-500/20 transition-all"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
                     Remove File
@@ -311,7 +311,7 @@ export default function SkillProfilePage() {
                 if (val === 'gemini') setAiModel('gemini-2.5-flash')
                 else if (val === 'ollama') setAiModel('llama3:8b')
               }}>
-                <SelectTrigger className="h-10 w-36 dark:bg-white/[0.04] dark:border-white/[0.08] text-white">
+                <SelectTrigger className="h-10 w-36 bg-background border-border text-foreground">
                   <SelectValue placeholder="AI Provider" />
                 </SelectTrigger>
                 <SelectContent>
@@ -321,7 +321,7 @@ export default function SkillProfilePage() {
               </Select>
 
               <Select value={aiModel} onValueChange={setAiModel}>
-                <SelectTrigger className="h-10 w-44 dark:bg-white/[0.04] dark:border-white/[0.08] text-white">
+                <SelectTrigger className="h-10 w-44 bg-background border-border text-foreground">
                   <SelectValue placeholder="Model" />
                 </SelectTrigger>
                 <SelectContent>
@@ -350,7 +350,7 @@ export default function SkillProfilePage() {
                 {uploading ? "Processing with AI..." : "Analyze Resume"}
               </button>
               {uploadResult && (
-                <span className="text-sm text-white/70 ml-2">{uploadResult}</span>
+                <span className="text-sm text-foreground/80 ml-2">{uploadResult}</span>
               )}
             </div>
           </div>
@@ -359,8 +359,8 @@ export default function SkillProfilePage() {
             {learningRecs.length === 0 ? (
               <div className="glass-card rounded-xl p-12 text-center">
                 <CheckCircle2 className="mx-auto h-10 w-10 text-[var(--gf-emerald)]" />
-                <p className="mt-3 font-medium text-white/90">No skill gaps detected</p>
-                <p className="mt-1 text-sm text-white/30">
+                <p className="mt-3 font-medium text-foreground">No skill gaps detected</p>
+                <p className="mt-1 text-sm text-muted-foreground">
                   Your current skills cover all assigned tasks.
                 </p>
               </div>
@@ -375,16 +375,16 @@ export default function SkillProfilePage() {
                     )}
                     <div className="flex-1">
                       <div className="flex items-center gap-2">
-                        <h3 className="font-semibold text-white/90">{rec.required_skill}</h3>
+                        <h3 className="font-semibold text-foreground">{rec.required_skill}</h3>
                         <span className={`rounded-full border px-2 py-0.5 text-[10px] font-bold uppercase ${
                           rec.priority === "high"
-                            ? "bg-red-500/15 text-red-400 border-red-500/30"
-                            : "bg-yellow-500/15 text-yellow-400 border-yellow-500/30"
+                            ? "bg-red-500/15 text-red-700 dark:text-red-400 border-red-500/30"
+                            : "bg-yellow-500/15 text-yellow-700 dark:text-yellow-400 border-yellow-500/30"
                         }`}>
                           {rec.priority}
                         </span>
                       </div>
-                      <p className="text-sm text-white/30 mt-1">{rec.recommendation}</p>
+                      <p className="text-sm text-muted-foreground mt-1">{rec.recommendation}</p>
                     </div>
                   </div>
                 </div>

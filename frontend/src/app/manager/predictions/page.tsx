@@ -93,7 +93,8 @@ function PredictionGauge({ value, size = 100 }: { value: number; size?: number }
         <path
           d={`M 6 ${size / 2} A ${radius} ${radius} 0 0 1 ${size - 6} ${size / 2}`}
           fill="none"
-          stroke="oklch(1 0 0 / 0.06)"
+          stroke="currentColor"
+          className="text-border"
           strokeWidth="10"
           strokeLinecap="round"
         />
@@ -106,11 +107,10 @@ function PredictionGauge({ value, size = 100 }: { value: number; size?: number }
           strokeDasharray={circumference}
           strokeDashoffset={offset}
           className="transition-all duration-1000"
-          style={{ filter: `drop-shadow(0 0 8px ${color})` }}
         />
       </svg>
       <div className="absolute inset-x-0 bottom-0 text-center">
-        <span className="text-xl font-bold text-white">{value}%</span>
+        <span className="text-xl font-bold text-foreground tabular-nums">{value}%</span>
       </div>
     </div>
   )
@@ -123,24 +123,18 @@ function BurnoutMeter({ risk, level }: { risk: number; level: string }) {
       : level === "Medium"
       ? "bg-amber-500"
       : "bg-rose-500"
-  const glow =
-    level === "Low"
-      ? "shadow-emerald-500/30"
-      : level === "Medium"
-      ? "shadow-amber-500/30"
-      : "shadow-rose-500/30"
 
   return (
     <div className="space-y-1.5">
-      <div className="h-2 overflow-hidden rounded-full bg-white/[0.06]">
+      <div className="h-2 overflow-hidden rounded-full bg-muted">
         <div
-          className={`h-2 rounded-full ${color} shadow-lg ${glow} transition-all duration-1000`}
+          className={`h-2 rounded-full ${color} transition-all duration-1000`}
           style={{ width: `${risk}%` }}
         />
       </div>
-      <div className="flex justify-between text-[10px]">
-        <span className="text-white/25">0</span>
-        <span className="text-white/25">100</span>
+      <div className="flex justify-between text-[10px] text-muted-foreground tabular-nums">
+        <span>0</span>
+        <span>100</span>
       </div>
     </div>
   )
@@ -156,9 +150,9 @@ export default function PredictionsPage() {
         <div>
           <div className="flex items-center gap-2">
             <Zap className="h-5 w-5 text-[var(--gf-violet)]" />
-            <h1 className="text-2xl font-bold text-white/90">Predictive Analytics</h1>
+            <h1 className="text-2xl font-bold text-foreground">Predictive Analytics</h1>
           </div>
-          <p className="mt-1 text-[13px] text-white/35">
+          <p className="mt-1 text-[13px] text-muted-foreground">
             Smart heuristic predictions for completion probability, burnout risk, and delayed goals
           </p>
         </div>
@@ -168,7 +162,7 @@ export default function PredictionsPage() {
           <div className="glass-card rounded-xl p-5">
             <div className="mb-5 flex items-center gap-2">
               <Target className="h-4 w-4 text-[var(--gf-indigo)]" />
-              <h3 className="text-sm font-semibold text-white/80">Completion Probability</h3>
+              <h3 className="text-sm font-semibold text-foreground">Completion Probability</h3>
             </div>
             <div className="space-y-3">
               {goalPredictions.map((goal) => (
@@ -177,42 +171,42 @@ export default function PredictionsPage() {
                   onClick={() => setSelectedGoal(goal)}
                   className={`w-full rounded-xl border p-4 text-left transition-all duration-200 ${
                     selectedGoal.id === goal.id
-                      ? "border-[var(--gf-indigo)]/20 bg-[var(--gf-indigo)]/5"
-                      : "border-white/[0.06] bg-white/[0.02] hover:border-white/[0.1] hover:bg-white/[0.04]"
+                      ? "border-[var(--gf-indigo)]/30 bg-[var(--gf-indigo)]/8"
+                      : "border-border bg-muted/30 hover:border-foreground/20 hover:bg-muted/60"
                   }`}
                 >
                   <div className="flex items-center justify-between">
                     <div className="min-w-0 flex-1">
-                      <p className="text-[13px] font-semibold text-white/85 truncate">{goal.title}</p>
-                      <p className="text-[11px] text-white/30">{goal.owner} · {goal.days_remaining} days left</p>
+                      <p className="text-[13px] font-semibold text-foreground truncate">{goal.title}</p>
+                      <p className="text-[11px] text-muted-foreground">{goal.owner} · {goal.days_remaining} days left</p>
                     </div>
                     <div className="ml-4 flex items-center gap-3">
                       <Badge
                         variant="outline"
                         className={`text-[10px] ${
                           goal.risk === "Low"
-                            ? "border-emerald-500/20 bg-emerald-500/10 text-emerald-400"
+                            ? "border-emerald-500/25 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400"
                             : goal.risk === "Medium"
-                            ? "border-amber-500/20 bg-amber-500/10 text-amber-400"
-                            : "border-rose-500/20 bg-rose-500/10 text-rose-400"
+                            ? "border-amber-500/25 bg-amber-500/10 text-amber-700 dark:text-amber-400"
+                            : "border-rose-500/25 bg-rose-500/10 text-rose-700 dark:text-rose-400"
                         }`}
                       >
                         {goal.risk}
                       </Badge>
                       <span
-                        className={`text-lg font-bold ${
+                        className={`text-lg font-bold tabular-nums ${
                           goal.probability >= 75
-                            ? "text-emerald-400"
+                            ? "text-emerald-600 dark:text-emerald-400"
                             : goal.probability >= 50
-                            ? "text-amber-400"
-                            : "text-rose-400"
+                            ? "text-amber-600 dark:text-amber-400"
+                            : "text-rose-600 dark:text-rose-400"
                         }`}
                       >
                         {goal.probability}%
                       </span>
                     </div>
                   </div>
-                  <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-white/[0.06]">
+                  <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-muted">
                     <div
                       className={`h-1.5 rounded-full transition-all duration-500 ${
                         goal.probability >= 75
@@ -231,8 +225,8 @@ export default function PredictionsPage() {
 
           {/* Factor breakdown */}
           <div className="glass-card rounded-xl p-5">
-            <h3 className="text-sm font-semibold text-white/80">Risk Factor Breakdown</h3>
-            <p className="mt-0.5 text-[11px] text-white/30">{selectedGoal.title}</p>
+            <h3 className="text-sm font-semibold text-foreground">Risk Factor Breakdown</h3>
+            <p className="mt-0.5 text-[11px] text-muted-foreground">{selectedGoal.title}</p>
 
             <div className="mt-5 flex justify-center">
               <PredictionGauge value={selectedGoal.probability} size={140} />
@@ -242,10 +236,10 @@ export default function PredictionsPage() {
               {selectedGoal.factors.map((factor) => (
                 <div key={factor.name} className="space-y-1">
                   <div className="flex items-center justify-between text-[11px]">
-                    <span className="text-white/45">{factor.name}</span>
-                    <span className="text-white/60">{factor.score}%</span>
+                    <span className="text-muted-foreground">{factor.name}</span>
+                    <span className="text-foreground tabular-nums">{factor.score}%</span>
                   </div>
-                  <div className="h-1 overflow-hidden rounded-full bg-white/[0.06]">
+                  <div className="h-1 overflow-hidden rounded-full bg-muted">
                     <div
                       className={`h-1 rounded-full transition-all duration-700 ${
                         factor.score >= 70
@@ -268,25 +262,25 @@ export default function PredictionsPage() {
           {/* Burnout risk */}
           <div className="glass-card rounded-xl p-5">
             <div className="mb-5 flex items-center gap-2">
-              <Flame className="h-4 w-4 text-orange-400" />
-              <h3 className="text-sm font-semibold text-white/80">Team Burnout Risk</h3>
+              <Flame className="h-4 w-4 text-orange-500 dark:text-orange-400" />
+              <h3 className="text-sm font-semibold text-foreground">Team Burnout Risk</h3>
             </div>
             <div className="space-y-4">
               {teamBurnout.map((member) => (
-                <div key={member.name} className="rounded-xl border border-white/[0.06] bg-white/[0.02] p-4">
+                <div key={member.name} className="rounded-xl border border-border bg-muted/30 p-4">
                   <div className="flex items-center justify-between">
                     <div>
-                      <p className="text-[13px] font-semibold text-white/80">{member.name}</p>
-                      <p className="text-[11px] text-white/30">{member.department} · {member.goals} goals</p>
+                      <p className="text-[13px] font-semibold text-foreground">{member.name}</p>
+                      <p className="text-[11px] text-muted-foreground">{member.department} · {member.goals} goals</p>
                     </div>
                     <Badge
                       variant="outline"
                       className={`text-[10px] ${
                         member.level === "Low"
-                          ? "border-emerald-500/20 bg-emerald-500/10 text-emerald-400"
+                          ? "border-emerald-500/25 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400"
                           : member.level === "Medium"
-                          ? "border-amber-500/20 bg-amber-500/10 text-amber-400"
-                          : "border-rose-500/20 bg-rose-500/10 text-rose-400"
+                          ? "border-amber-500/25 bg-amber-500/10 text-amber-700 dark:text-amber-400"
+                          : "border-rose-500/25 bg-rose-500/10 text-rose-700 dark:text-rose-400"
                       }`}
                     >
                       {member.risk}% risk
@@ -303,8 +297,8 @@ export default function PredictionsPage() {
           {/* Delayed goals */}
           <div className="glass-card rounded-xl p-5">
             <div className="mb-5 flex items-center gap-2">
-              <AlertTriangle className="h-4 w-4 text-rose-400" />
-              <h3 className="text-sm font-semibold text-white/80">Predicted Delays</h3>
+              <AlertTriangle className="h-4 w-4 text-rose-600 dark:text-rose-400" />
+              <h3 className="text-sm font-semibold text-foreground">Predicted Delays</h3>
             </div>
             <div className="space-y-3">
               {delayedGoals.map((goal, i) => (
@@ -312,21 +306,21 @@ export default function PredictionsPage() {
                   key={i}
                   className={`rounded-xl border p-4 ${
                     goal.severity === "high"
-                      ? "border-rose-500/15 bg-rose-500/5"
-                      : "border-amber-500/15 bg-amber-500/5"
+                      ? "border-rose-500/20 bg-rose-500/5"
+                      : "border-amber-500/20 bg-amber-500/5"
                   }`}
                 >
                   <div className="flex items-center justify-between">
                     <div>
-                      <p className="text-[13px] font-semibold text-white/85">{goal.title}</p>
-                      <p className="text-[11px] text-white/30">{goal.owner}</p>
+                      <p className="text-[13px] font-semibold text-foreground">{goal.title}</p>
+                      <p className="text-[11px] text-muted-foreground">{goal.owner}</p>
                     </div>
                     <Badge
                       variant="outline"
                       className={`text-[10px] uppercase ${
                         goal.severity === "high"
-                          ? "border-rose-500/20 bg-rose-500/10 text-rose-400"
-                          : "border-amber-500/20 bg-amber-500/10 text-amber-400"
+                          ? "border-rose-500/25 bg-rose-500/10 text-rose-700 dark:text-rose-400"
+                          : "border-amber-500/25 bg-amber-500/10 text-amber-700 dark:text-amber-400"
                       }`}
                     >
                       {goal.severity}
@@ -334,25 +328,25 @@ export default function PredictionsPage() {
                   </div>
                   <div className="mt-3 grid grid-cols-3 gap-3 text-center text-[11px]">
                     <div>
-                      <p className="text-white/25">Progress</p>
-                      <p className="font-semibold text-white/70">{goal.progress}%</p>
+                      <p className="text-muted-foreground">Progress</p>
+                      <p className="font-semibold text-foreground tabular-nums">{goal.progress}%</p>
                     </div>
                     <div>
-                      <p className="text-white/25">Days Left</p>
-                      <p className="font-semibold text-white/70">{goal.days_remaining}</p>
+                      <p className="text-muted-foreground">Days Left</p>
+                      <p className="font-semibold text-foreground tabular-nums">{goal.days_remaining}</p>
                     </div>
                     <div>
-                      <p className="text-white/25">Rate Needed</p>
-                      <p className="font-semibold text-rose-400">{goal.daily_needed}%/day</p>
+                      <p className="text-muted-foreground">Rate Needed</p>
+                      <p className="font-semibold text-rose-600 dark:text-rose-400 tabular-nums">{goal.daily_needed}%/day</p>
                     </div>
                   </div>
                 </div>
               ))}
 
               {delayedGoals.length === 0 && (
-                <div className="rounded-xl border border-emerald-500/10 bg-emerald-500/5 p-6 text-center">
-                  <Shield className="mx-auto h-8 w-8 text-emerald-400/40" />
-                  <p className="mt-2 text-[13px] text-emerald-400/60">No delayed goals detected</p>
+                <div className="rounded-xl border border-emerald-500/20 bg-emerald-500/5 p-6 text-center">
+                  <Shield className="mx-auto h-8 w-8 text-emerald-600/60 dark:text-emerald-400/50" />
+                  <p className="mt-2 text-[13px] text-emerald-700 dark:text-emerald-400/80">No delayed goals detected</p>
                 </div>
               )}
             </div>

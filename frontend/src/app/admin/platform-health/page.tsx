@@ -57,77 +57,77 @@ export default function PlatformHealthPage() {
                   Super Admin Console
                 </p>
               </div>
-              <h1 className="mt-3 text-3xl font-bold tracking-tight text-white">
+              <h1 className="mt-3 text-3xl font-bold tracking-tight text-foreground">
                 Platform Health
               </h1>
-              <p className="mt-2 text-[14px] text-white/40">
+              <p className="mt-2 text-[14px] text-muted-foreground">
                 Real-time monitoring of infrastructure, database integrity, and system stability.
               </p>
             </div>
           </div>
 
           <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-            <div className="glass-card rounded-xl p-5 border-emerald-500/10 border relative overflow-hidden">
+            <div className="glass-card rounded-xl p-5 border-emerald-500/20 border relative overflow-hidden">
                <div className="pointer-events-none absolute -right-4 -top-4 h-24 w-24 rounded-full bg-emerald-500/10 blur-xl" />
                <div className="relative flex items-center justify-between">
                   <div>
-                    <p className="text-[12px] font-semibold text-slate-400 uppercase tracking-wider mb-1">System Status</p>
+                    <p className="text-[12px] font-semibold text-muted-foreground uppercase tracking-wider mb-1">System Status</p>
                     <div className="flex items-center gap-2">
-                      <div className={`h-2.5 w-2.5 rounded-full ${health?.status === 'Operational' ? 'bg-emerald-500 shadow-[0_0_10px_rgba(16,185,129,0.8)]' : 'bg-rose-500 shadow-[0_0_10px_rgba(244,63,94,0.8)]'}`} />
-                      <p className="text-xl font-bold text-white">{health?.status || "Loading..."}</p>
+                      <div className={`h-2.5 w-2.5 rounded-full ${health?.status === 'Operational' ? 'bg-emerald-500' : 'bg-rose-500'}`} />
+                      <p className="text-xl font-bold text-foreground">{health?.status || "Loading..."}</p>
                     </div>
                   </div>
-                  <div className="p-3 bg-white/5 rounded-lg text-emerald-400"><Activity className="h-5 w-5" /></div>
+                  <div className="p-3 bg-emerald-500/10 rounded-lg text-emerald-600 dark:text-emerald-400"><Activity className="h-5 w-5" /></div>
                </div>
             </div>
 
-            <div className="glass-card rounded-xl p-5 border-slate-700 border relative overflow-hidden">
+            <div className="glass-card rounded-xl p-5 border-border border relative overflow-hidden">
                <div className="relative flex items-center justify-between">
                   <div>
-                    <p className="text-[12px] font-semibold text-slate-400 uppercase tracking-wider mb-1">Database</p>
-                    <p className="text-xl font-bold text-white">{health?.db_connection || "Loading..."}</p>
+                    <p className="text-[12px] font-semibold text-muted-foreground uppercase tracking-wider mb-1">Database</p>
+                    <p className="text-xl font-bold text-foreground">{health?.db_connection || "Loading..."}</p>
                   </div>
-                  <div className="p-3 bg-white/5 rounded-lg text-slate-300"><Database className="h-5 w-5" /></div>
+                  <div className="p-3 bg-muted rounded-lg text-foreground/80"><Database className="h-5 w-5" /></div>
                </div>
             </div>
 
-            <div className="glass-card rounded-xl p-5 border-slate-700 border relative overflow-hidden">
+            <div className="glass-card rounded-xl p-5 border-border border relative overflow-hidden">
                <div className="relative flex items-center justify-between">
                   <div>
-                    <p className="text-[12px] font-semibold text-slate-400 uppercase tracking-wider mb-1">Uptime</p>
-                    <p className="text-xl font-bold text-white">{health?.uptime || "Loading..."}</p>
+                    <p className="text-[12px] font-semibold text-muted-foreground uppercase tracking-wider mb-1">Uptime</p>
+                    <p className="text-xl font-bold text-foreground tabular-nums">{health?.uptime || "Loading..."}</p>
                   </div>
-                  <div className="p-3 bg-white/5 rounded-lg text-slate-300"><Server className="h-5 w-5" /></div>
+                  <div className="p-3 bg-muted rounded-lg text-foreground/80"><Server className="h-5 w-5" /></div>
                </div>
             </div>
 
-            <div className="glass-card rounded-xl p-5 border-slate-700 border relative overflow-hidden">
+            <div className="glass-card rounded-xl p-5 border-border border relative overflow-hidden">
                <div className="relative flex items-center justify-between">
                   <div>
-                    <p className="text-[12px] font-semibold text-slate-400 uppercase tracking-wider mb-1">CPU Load</p>
-                    <p className="text-xl font-bold text-white">{health?.cpu_percent !== undefined ? `${health.cpu_percent}%` : "Loading..."}</p>
+                    <p className="text-[12px] font-semibold text-muted-foreground uppercase tracking-wider mb-1">CPU Load</p>
+                    <p className="text-xl font-bold text-foreground tabular-nums">{health?.cpu_percent !== undefined ? `${health.cpu_percent}%` : "Loading..."}</p>
                   </div>
-                  <div className="p-3 bg-white/5 rounded-lg text-slate-300"><ShieldCheck className="h-5 w-5" /></div>
+                  <div className="p-3 bg-muted rounded-lg text-foreground/80"><ShieldCheck className="h-5 w-5" /></div>
                </div>
             </div>
             
-            <div className="glass-card rounded-xl p-5 border-slate-700 border relative overflow-hidden">
+            <div className="glass-card rounded-xl p-5 border-border border relative overflow-hidden">
                <div className="relative flex items-center justify-between">
                   <div>
-                    <p className="text-[12px] font-semibold text-slate-400 uppercase tracking-wider mb-1">Memory Usage</p>
-                    <p className="text-xl font-bold text-white">{health?.memory_percent !== undefined ? `${health.memory_percent}%` : "Loading..."}</p>
+                    <p className="text-[12px] font-semibold text-muted-foreground uppercase tracking-wider mb-1">Memory Usage</p>
+                    <p className="text-xl font-bold text-foreground tabular-nums">{health?.memory_percent !== undefined ? `${health.memory_percent}%` : "Loading..."}</p>
                   </div>
-                  <div className="p-3 bg-white/5 rounded-lg text-slate-300"><Server className="h-5 w-5" /></div>
+                  <div className="p-3 bg-muted rounded-lg text-foreground/80"><Server className="h-5 w-5" /></div>
                </div>
             </div>
             
-            <div className="glass-card rounded-xl p-5 border-slate-700 border relative overflow-hidden">
+            <div className="glass-card rounded-xl p-5 border-border border relative overflow-hidden">
                <div className="relative flex items-center justify-between">
                   <div>
-                    <p className="text-[12px] font-semibold text-slate-400 uppercase tracking-wider mb-1">Active Sessions</p>
-                    <p className="text-xl font-bold text-white">{health?.active_sessions !== undefined ? health.active_sessions : "Loading..."}</p>
+                    <p className="text-[12px] font-semibold text-muted-foreground uppercase tracking-wider mb-1">Active Sessions</p>
+                    <p className="text-xl font-bold text-foreground tabular-nums">{health?.active_sessions !== undefined ? health.active_sessions : "Loading..."}</p>
                   </div>
-                  <div className="p-3 bg-white/5 rounded-lg text-slate-300"><Users className="h-5 w-5" /></div>
+                  <div className="p-3 bg-muted rounded-lg text-foreground/80"><Users className="h-5 w-5" /></div>
                </div>
             </div>
           </div>

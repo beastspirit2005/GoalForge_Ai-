@@ -11,11 +11,11 @@ export default function AdminAnalyticsPage() {
   return (
     <DashboardLayout>
       <div className="space-y-6">
-        <div className="premium-panel rounded-xl p-6 text-white">
+        <div className="premium-panel rounded-xl p-6 text-foreground">
           <h1 className="text-3xl font-semibold tracking-normal">
             Admin analytics
           </h1>
-          <p className="mt-2 text-sm text-white/70">
+          <p className="mt-2 text-sm text-muted-foreground">
             Organization-wide execution signals for leaders and hackathon judges.
           </p>
         </div>
@@ -28,10 +28,10 @@ export default function AdminAnalyticsPage() {
               <Card key={metric.label} className="metric-card rounded-xl">
                 <CardContent className="flex items-center justify-between gap-4">
                   <div>
-                    <p className="text-sm font-medium text-slate-500">{metric.label}</p>
-                    <p className="mt-2 text-3xl font-semibold text-slate-950">{metric.value}</p>
+                    <p className="text-sm font-medium text-muted-foreground">{metric.label}</p>
+                    <p className="mt-2 text-3xl font-semibold text-foreground tabular-nums">{metric.value}</p>
                   </div>
-                  <div className="rounded-md bg-slate-950 p-3 text-white">
+                  <div className="rounded-md bg-slate-950 p-3 text-white dark:bg-white/10">
                     <Icon className="h-5 w-5" />
                   </div>
                 </CardContent>
@@ -43,7 +43,7 @@ export default function AdminAnalyticsPage() {
         <section className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_320px]">
           <Card className="product-surface rounded-xl">
             <CardHeader>
-              <CardTitle className="text-lg font-semibold text-slate-950">
+              <CardTitle className="text-lg font-semibold text-foreground">
                 Weekly goal momentum
               </CardTitle>
             </CardHeader>
@@ -53,7 +53,7 @@ export default function AdminAnalyticsPage() {
           </Card>
           <Card className="product-surface rounded-xl">
             <CardHeader>
-              <CardTitle className="text-lg font-semibold text-slate-950">
+              <CardTitle className="text-lg font-semibold text-foreground">
                 Risk distribution
               </CardTitle>
             </CardHeader>
@@ -65,7 +65,7 @@ export default function AdminAnalyticsPage() {
 
         <Card className="product-surface rounded-xl">
           <CardHeader>
-            <CardTitle className="text-lg font-semibold text-slate-950">
+            <CardTitle className="text-lg font-semibold text-foreground">
               Department performance
             </CardTitle>
           </CardHeader>

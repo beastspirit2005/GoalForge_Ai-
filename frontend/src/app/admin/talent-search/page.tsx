@@ -50,10 +50,10 @@ export default function TalentSearchPage() {
                 Talent search
               </p>
             </div>
-            <h1 className="mt-3 text-3xl font-bold tracking-tight text-white lg:text-4xl">
+            <h1 className="mt-3 text-3xl font-bold tracking-tight text-foreground lg:text-4xl">
               Talent Search
             </h1>
-            <p className="mt-2 max-w-xl text-[14px] leading-6 text-white/40">
+            <p className="mt-2 max-w-xl text-[14px] leading-6 text-muted-foreground">
               Find the right people by skills with AI-powered ranking.
             </p>
           </div>
@@ -61,7 +61,7 @@ export default function TalentSearchPage() {
 
         {/* Search Bar + Quick Chips */}
         <div className="glass-card rounded-xl p-5 space-y-4">
-          <h2 className="text-base font-semibold text-white/90">Search Skills</h2>
+          <h2 className="text-base font-semibold text-foreground">Search Skills</h2>
 
           <div className="flex gap-3">
             <div className="relative flex-1">
@@ -71,9 +71,9 @@ export default function TalentSearchPage() {
                 onChange={(e) => setQuery(e.target.value)}
                 onKeyDown={(e) => e.key === "Enter" && handleSearch()}
                 placeholder="Search skills (e.g. React, Python, Docker)..."
-                className="w-full rounded-xl border border-white/[0.08] bg-white/[0.03] px-4 py-3 text-sm outline-none transition-all placeholder:text-white/30 focus:border-[var(--gf-indigo)]/50 focus:ring-2 focus:ring-[var(--gf-indigo)]/20"
+                className="w-full rounded-xl border border-border bg-muted/40 px-4 py-3 text-sm text-foreground outline-none transition-all placeholder:text-muted-foreground focus:border-[var(--gf-indigo)]/50 focus:ring-2 focus:ring-[var(--gf-indigo)]/20"
               />
-              <span className="absolute right-3 top-1/2 -translate-y-1/2 text-white/30 text-xs">
+              <span className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground text-xs">
                 comma-separated
               </span>
             </div>
@@ -95,7 +95,7 @@ export default function TalentSearchPage() {
 
           {/* Quick Chips */}
           <div className="flex flex-wrap gap-2">
-            <span className="flex items-center gap-1.5 text-xs text-white/30">
+            <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
               <Sparkles className="h-3 w-3" />
               Quick:
             </span>
@@ -104,7 +104,7 @@ export default function TalentSearchPage() {
                 <button
                   key={chip}
                   onClick={() => { setQuery(chip); }}
-                  className="rounded-full border border-white/[0.08] bg-white/[0.03] px-3 py-1.5 text-xs text-white/30 transition-all hover:border-[var(--gf-indigo)]/40 hover:text-white/90"
+                  className="rounded-full border border-border bg-muted/40 px-3 py-1.5 text-xs text-muted-foreground transition-all hover:border-[var(--gf-indigo)]/40 hover:text-foreground"
                 >
                   {chip}
                 </button>
@@ -116,15 +116,15 @@ export default function TalentSearchPage() {
         {/* Results */}
         <section className="animate-fade-in-up">
           {loading ? (
-            <div className="glass-card rounded-xl p-12 text-center text-white/30">
+            <div className="glass-card rounded-xl p-12 text-center text-muted-foreground">
               <Search className="mx-auto h-8 w-8 animate-pulse text-[var(--gf-indigo)]" />
               <p className="mt-3 text-sm font-medium">Searching talent pool...</p>
             </div>
           ) : searched && results.length === 0 ? (
             <div className="glass-card rounded-xl p-12 text-center">
-              <SearchX className="mx-auto h-10 w-10 text-white/20" />
-              <p className="mt-3 font-medium text-white/90">No matches found</p>
-              <p className="mt-1 text-sm text-white/30">Try different skill combinations.</p>
+              <SearchX className="mx-auto h-10 w-10 text-muted-foreground/60" />
+              <p className="mt-3 font-medium text-foreground">No matches found</p>
+              <p className="mt-1 text-sm text-muted-foreground">Try different skill combinations.</p>
             </div>
           ) : results.length > 0 ? (
             <div className="space-y-3 stagger-children">
@@ -137,9 +137,9 @@ export default function TalentSearchPage() {
                     {/* Rank Badge */}
                     <div className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl font-bold text-sm ${
                       idx === 0 ? "bg-gradient-to-br from-yellow-500 to-amber-600 text-white shadow-lg shadow-yellow-500/30" :
-                      idx === 1 ? "bg-gradient-to-br from-slate-300 to-slate-400 text-white" :
+                      idx === 1 ? "bg-gradient-to-br from-slate-300 to-slate-400 text-slate-900" :
                       idx === 2 ? "bg-gradient-to-br from-amber-700 to-amber-800 text-white" :
-                      "bg-white/[0.06] text-white/30"
+                      "bg-muted text-muted-foreground"
                     }`}>
                       #{idx + 1}
                     </div>
@@ -147,22 +147,22 @@ export default function TalentSearchPage() {
                     {/* Info */}
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-3">
-                        <h3 className="text-lg font-semibold text-white/90">{person.name}</h3>
+                        <h3 className="text-lg font-semibold text-foreground">{person.name}</h3>
                         <span className="rounded-full bg-[var(--gf-indigo)]/15 border border-[var(--gf-indigo)]/30 px-2 py-0.5 text-[10px] font-bold text-[var(--gf-indigo)]">
                           {person.match_percentage}% match
                         </span>
                       </div>
-                      <p className="text-sm text-white/30">{person.department}</p>
+                      <p className="text-sm text-muted-foreground">{person.department}</p>
 
                       {/* Skill Tags */}
                       <div className="flex flex-wrap gap-2 mt-3">
                         {person.matched_skills.map((s) => (
                           <div
                             key={s.skill}
-                            className="flex items-center gap-1.5 rounded-lg border border-white/[0.08] bg-white/[0.03] px-2.5 py-1"
+                            className="flex items-center gap-1.5 rounded-lg border border-border bg-muted/40 px-2.5 py-1"
                           >
-                            <span className="text-xs font-medium text-white/90">{s.skill}</span>
-                            <span className="text-[10px] text-white/30">
+                            <span className="text-xs font-medium text-foreground">{s.skill}</span>
+                            <span className="text-[10px] text-muted-foreground">
                               {s.proficiency}% prof · {(s.confidence * 100).toFixed(0)}% conf
                             </span>
                           </div>
@@ -172,10 +172,10 @@ export default function TalentSearchPage() {
 
                     {/* Score */}
                     <div className="shrink-0 text-right">
-                      <p className="text-2xl font-bold bg-gradient-to-r from-[var(--gf-cyan)] to-[var(--gf-indigo)] bg-clip-text text-transparent">
+                      <p className="text-2xl font-bold text-foreground tabular-nums">
                         {person.aggregate_score}
                       </p>
-                      <p className="text-[10px] text-white/30">score</p>
+                      <p className="text-[10px] text-muted-foreground">score</p>
                     </div>
                   </div>
                 </div>

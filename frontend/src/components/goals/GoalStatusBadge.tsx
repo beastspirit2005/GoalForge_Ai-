@@ -8,46 +8,46 @@ type Props = {
 
 const normalizeStatus = (s: string): GoalStatus => {
   const map: Record<string, GoalStatus> = {
-    "draft": "Needs Review",
-    "pending": "Pending Approval",
-    "approved": "Approved",
-    "rejected": "Rejected",
-    "locked": "On Track",
-    "completed": "Completed",
+    draft: "Needs Review",
+    pending: "Pending Approval",
+    approved: "Approved",
+    rejected: "Rejected",
+    locked: "On Track",
+    completed: "Completed",
     "on hold": "At Risk",
-    "escalated": "Escalated",
+    escalated: "Escalated",
   }
   return map[s.toLowerCase()] || (s as GoalStatus)
 }
 
 const statusClass: Record<GoalStatus, string> = {
-  "On Track": "border-emerald-500/20 bg-emerald-500/10 text-emerald-400",
-  "Needs Review": "border-amber-500/20 bg-amber-500/10 text-amber-400",
-  "At Risk": "border-rose-500/20 bg-rose-500/10 text-rose-400",
-  Completed: "border-white/10 bg-white/5 text-white/60",
-  "Pending Approval": "border-amber-500/20 bg-amber-500/10 text-amber-400",
-  Approved: "border-emerald-500/20 bg-emerald-500/10 text-emerald-400",
-  "Approved after Editing": "border-cyan-500/20 bg-cyan-500/10 text-cyan-400",
-  Rejected: "border-rose-500/20 bg-rose-500/10 text-rose-400",
-  Escalated: "border-pink-500/20 bg-pink-500/10 text-pink-400",
+  "On Track": "border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400",
+  "Needs Review": "border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-400",
+  "At Risk": "border-rose-500/30 bg-rose-500/10 text-rose-700 dark:text-rose-400",
+  Completed: "border-border bg-muted text-muted-foreground",
+  "Pending Approval": "border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-400",
+  Approved: "border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400",
+  "Approved after Editing": "border-sky-500/30 bg-sky-500/10 text-sky-700 dark:text-sky-400",
+  Rejected: "border-rose-500/30 bg-rose-500/10 text-rose-700 dark:text-rose-400",
+  Escalated: "border-pink-500/30 bg-pink-500/10 text-pink-700 dark:text-pink-400",
 }
 
 const riskClass: Record<GoalRisk, string> = {
-  Low: "border-emerald-500/20 bg-emerald-500/10 text-emerald-400",
-  Medium: "border-amber-500/20 bg-amber-500/10 text-amber-400",
-  High: "border-rose-500/20 bg-rose-500/10 text-rose-400",
+  Low: "border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400",
+  Medium: "border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-400",
+  High: "border-rose-500/30 bg-rose-500/10 text-rose-700 dark:text-rose-400",
 }
 
 const statusDot: Record<GoalStatus, string> = {
-  "On Track": "bg-emerald-400 shadow-[0_0_6px_theme(colors.emerald.400/0.6)]",
-  "Needs Review": "bg-amber-400 shadow-[0_0_6px_theme(colors.amber.400/0.6)]",
-  "At Risk": "bg-rose-400 shadow-[0_0_6px_theme(colors.rose.400/0.6)]",
-  Completed: "bg-white/40",
-  "Pending Approval": "bg-amber-400 shadow-[0_0_6px_theme(colors.amber.400/0.6)]",
-  Approved: "bg-emerald-400 shadow-[0_0_6px_theme(colors.emerald.400/0.6)]",
-  "Approved after Editing": "bg-cyan-400 shadow-[0_0_6px_theme(colors.cyan.400/0.6)]",
-  Rejected: "bg-rose-400 shadow-[0_0_6px_theme(colors.rose.400/0.6)]",
-  Escalated: "bg-pink-400 shadow-[0_0_6px_theme(colors.pink.400/0.6)]",
+  "On Track": "bg-emerald-500",
+  "Needs Review": "bg-amber-500",
+  "At Risk": "bg-rose-500",
+  Completed: "bg-muted-foreground",
+  "Pending Approval": "bg-amber-500",
+  Approved: "bg-emerald-500",
+  "Approved after Editing": "bg-sky-500",
+  Rejected: "bg-rose-500",
+  Escalated: "bg-pink-500",
 }
 
 export default function GoalStatusBadge({ status, risk }: Props) {
